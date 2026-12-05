@@ -142,7 +142,7 @@ export const METHOD_DOCS: Record<MethodName, MethodDoc> = {
       "Requests still waiting for a review are reviewed against the new text.",
       "The policy revision number goes up by one. Each stored review records the revision it used.",
     ],
-    notes: ["A request that was already approved under the old policy stays approved. Veto it if the new policy forbids it."],
+    notes: ["An AI approval given under the old policy lapses: execute and challenge refuse it, anyone can close it with expire_request, and the agent files the request again. Owner and guardian approvals are not affected."],
   },
   set_limits: {
     group: "setup",
