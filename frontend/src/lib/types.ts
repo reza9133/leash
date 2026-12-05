@@ -15,6 +15,9 @@ export const LIMITS = {
   maxOpen: num("MAX_OPEN"),
   maxWindowEntries: num("MAX_WINDOW_ENTRIES"),
   maxPage: num("MAX_PAGE"),
+  maxBatch: num("MAX_BATCH"),
+  offerSecs: num("OFFER_SECS"),
+  maxStrikes: num("MAX_STRIKES"),
   minName: num("MIN_NAME"),
   maxName: num("MAX_NAME"),
   minPolicy: num("MIN_POLICY"),
@@ -111,18 +114,28 @@ export interface DelegateRow {
   executed: number;
   rejected: number;
   vetoed: number;
+  /** Vetoes and steering attempts counted for the circuit breaker. */
+  strikes: number;
+  /** The breaker suspended this seat; only the owner can reset it. */
+  tripped: boolean;
 }
 
 export interface MandateRow {
   id: number;
   owner: string;
   guardian: string;
+  /** The account that was offered the mandate, or "" when no offer is open. */
+  pending_owner: string;
+  /** The offer lapses at this time (0 when there is none). */
+  offer_until: number;
   name: string;
   policy: string;
   policy_rev: number;
   created: number;
   expires_at: number;
   paused: boolean;
+  /** 0 = the circuit breaker is off. */
+  strike_limit: number;
   ended: boolean;
   payee_mode: number;
   need_evidence: boolean;
@@ -166,10 +179,14 @@ export interface AuditInfo {
   flags?: string[];
   reason: string;
   hash?: string;
+  /** The evidence page changed between the review and this audit (information only, never a verdict). */
+  drift?: boolean;
   upheld?: boolean;
   reward?: number | string;
   inconclusive?: boolean;
 }
+
+export type Lapse = "" | "ended" | "seat" | "breaker" | "policy" | "time";
 
 export interface RequestRow {
   id: number;
@@ -189,6 +206,8 @@ export interface RequestRow {
   tries: number;
   risk: number;
   policy_rev: number;
+  /** Why an open request ran out of road ("" while it is alive): ended | seat | breaker | policy | time. */
+  lapse: Lapse;
   review: ReviewInfo | null;
   audit: AuditInfo | null;
   challenged: boolean;
@@ -225,6 +244,8 @@ export interface Solvency {
 
 export interface Allowance {
   seat: boolean;
+  /** The seat exists but the circuit breaker suspended it. */
+  suspended: boolean;
   usable: boolean;
   per_payment: string;
   seat_left: string;
@@ -235,3 +256,11 @@ export interface Allowance {
 }
 
 export type Role = "owner" | "guardian" | "seat" | "none";
+
+export interface ContractInfo {
+  name: string;
+  version: string;
+  genvm: string;
+  features: string[];
+  limits: Record<string, number | string>;
+}

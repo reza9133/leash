@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { Pause, Play } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Pause, Play, ShieldOff, UserRoundCheck, Zap } from "lucide-react";
 import { write } from "../../lib/api";
-import { formatDuration, formatGen, sameAddr, weiToGenText } from "../../lib/format";
+import { formatDateTime, formatDuration, formatGen, sameAddr, weiToGenText } from "../../lib/format";
 import { useAction } from "../../lib/useAction";
 import { LIMITS, PAYEE } from "../../lib/types";
 import type { MandateRow, Role } from "../../lib/types";
@@ -240,6 +240,89 @@ function WithdrawBox({ m }: { m: MandateRow }) {
   );
 }
 
+const BREAKER_STEPS = [0, 1, 2, 3, 5, LIMITS.maxStrikes];
+
+function BreakerBox({ m }: { m: MandateRow }) {
+  const [limit, setLimit] = useState(m.strike_limit);
+  useEffect(() => setLimit(m.strike_limit), [m.strike_limit]); // follow the contract after a save, without remounting the panel
+  const act = useAction();
+  const steps = [...new Set([...BREAKER_STEPS, m.strike_limit])].sort((a, b) => a - b);
+  const suspended = m.delegates.filter((d) => d.tripped).length;
+  const changed = limit !== m.strike_limit;
+  return (
+    <Panel title="Circuit breaker" intro="A seat that keeps getting stopped loses its seat on its own. A strike is counted when a human or an audit vetoes one of its approved requests, and when its purpose text tries to steer the reviewer. At the limit the seat is suspended: it cannot file requests and everything it had open can be closed by anyone. Only you can lift the suspension.">
+      <Field label="Suspend a seat after" htmlFor="mg-breaker" hint={m.strike_limit === 0 ? "The breaker is off. Strikes are still counted." : `Now: ${m.strike_limit} strike${m.strike_limit === 1 ? "" : "s"}. ${suspended} seat${suspended === 1 ? " is" : "s are"} suspended.`}>
+        <select id="mg-breaker" className="select" value={limit} onChange={(e) => setLimit(Number(e.target.value))} data-testid="mg-breaker">
+          {steps.map((n) => (
+            <option key={n} value={n}>
+              {n === 0 ? "Never (breaker off)" : `${n} strike${n === 1 ? "" : "s"}`}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <div className="row">
+        <Button variant="primary" busy={act.busy} disabled={!changed} icon={limit === 0 ? <ShieldOff size={16} /> : <Zap size={16} />} onClick={() => void act.run(() => write.setBreaker(m.id, limit))} data-testid="breaker-save">
+          Save
+        </Button>
+        <Result act={act} ok="Saved." />
+      </div>
+      {limit > 0 && changed && m.delegates.some((d) => d.strikes >= limit && !d.tripped && d.active) && <Callout tone="warn">Seats that already have {limit} or more strikes are suspended the moment you save.</Callout>}
+    </Panel>
+  );
+}
+
+function OwnershipBox({ m }: { m: MandateRow }) {
+  const [to, setTo] = useState("");
+  const [touched, setTouched] = useState(false);
+  const offer = useAction();
+  const withdraw = useAction();
+  const err =
+    checkAddress("The new owner", to) ??
+    (sameAddr(to.trim(), m.owner) ? "That is you." : m.guardian && sameAddr(to.trim(), m.guardian) ? "The guardian cannot also be the owner. Remove the guardian first." : m.delegates.some((d) => d.active && sameAddr(d.who, to.trim())) ? "A seat holder cannot also be the owner. Revoke the seat first." : null);
+  return (
+    <Panel title="Hand over the mandate" intro={`Offer the mandate to another account. Nothing changes until that account accepts, and the offer lapses after ${formatDuration(LIMITS.offerSecs)}. You keep every right until then. The new owner gets the owner rights and the money you could withdraw; seats, payees, requests, limits and the guardian stay as they are.`}>
+      {m.pending_owner ? (
+        <>
+          <Callout tone="note" title="An offer is open">
+            Offered to <b className="mono">{m.pending_owner}</b> until {formatDateTime(m.offer_until)}.
+          </Callout>
+          <div className="row">
+            <Button variant="danger" busy={withdraw.busy} onClick={() => void withdraw.run(() => write.offerOwnership(m.id, ""))} data-testid="offer-withdraw">
+              Withdraw the offer
+            </Button>
+            <Result act={withdraw} ok="Withdrawn." />
+          </div>
+        </>
+      ) : null}
+      <form
+        className="form"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          setTouched(true);
+          if (err) return;
+          void offer.run(() => write.offerOwnership(m.id, to.trim())).then((r) => {
+            if (r.ok) {
+              setTo("");
+              setTouched(false);
+            }
+          });
+        }}
+      >
+        <Field label={m.pending_owner ? "Offer it to someone else instead" : "New owner"} htmlFor="mg-heir" error={touched ? err : null}>
+          <AddressInput id="mg-heir" value={to} onChange={setTo} invalid={touched && !!err} testId="mg-heir" />
+        </Field>
+        <div className="row">
+          <Button type="submit" variant="primary" busy={offer.busy} icon={<UserRoundCheck size={16} />} data-testid="offer-submit">
+            Offer ownership
+          </Button>
+          <Result act={offer} ok="Offer sent." />
+        </div>
+      </form>
+    </Panel>
+  );
+}
+
 export function Manage({ m, role }: { m: MandateRow; role: Role }) {
   if (role !== "owner" && role !== "guardian") {
     return <Callout tone="note" title="Only the owner and the guardian manage a mandate">Connect the owner or guardian wallet to change limits, rules, seats or funds.</Callout>;
@@ -261,7 +344,9 @@ export function Manage({ m, role }: { m: MandateRow; role: Role }) {
       </div>
       <div className="stack">
         <RulesBox m={m} />
+        <BreakerBox m={m} />
         <GuardianBox m={m} />
+        <OwnershipBox m={m} />
         <WithdrawBox m={m} />
       </div>
     </div>

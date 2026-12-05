@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight, BookOpen, PlayCircle } from "lucide-react";
 import { CHAIN, CONTRACT_ADDRESS, LINKS } from "../config";
 import { api } from "../lib/api";
 import { formatGen } from "../lib/format";
@@ -9,6 +9,7 @@ import { HeroScene } from "../components/HeroScene";
 import { LayerStack } from "../components/LayerStack";
 import { LifecycleExplorer } from "../components/Lifecycle";
 import { GenLayerMark } from "../components/Logo";
+import { DemoPlayer } from "../components/DemoPlayer";
 import { Address, ButtonLink } from "../components/ui";
 
 const ROLES = [
@@ -68,6 +69,9 @@ export default function Home() {
               <ButtonLink to="/docs/overview" size="lg" icon={<BookOpen size={18} />}>
                 Read the docs
               </ButtonLink>
+              <ButtonLink to="/demo" size="lg" variant="ghost" icon={<PlayCircle size={18} />} data-testid="hero-demo">
+                Watch the demo
+              </ButtonLink>
             </div>
             <Live />
           </div>
@@ -76,6 +80,16 @@ export default function Home() {
           </div>
         </div>
         <div className="stitch hero__stitch" aria-hidden />
+      </section>
+
+      <section className="page section" aria-labelledby="demo-h" data-testid="home-demo">
+        <div className="section__head">
+          <div>
+            <h2 id="demo-h">See it work</h2>
+            <p>A four minute walkthrough of the app: a mandate, an agent, the AI review, and what is new in 2.0.</p>
+          </div>
+        </div>
+        <DemoPlayer chapters={false} />
       </section>
 
       <section className="page section" aria-labelledby="layers-h">

@@ -32,6 +32,9 @@
     "MAX_OPEN": "3",
     "MAX_WINDOW_ENTRIES": "48",
     "MAX_PAGE": "50",
+    "MAX_BATCH": "12",
+    "OFFER_SECS": "604800",
+    "MAX_STRIKES": "10",
     "MIN_NAME": "3",
     "MAX_NAME": "60",
     "MIN_POLICY": "20",
@@ -237,6 +240,95 @@
       ]
     },
     {
+      "name": "set_breaker",
+      "kind": "write",
+      "payable": false,
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ],
+        [
+          "strike_limit",
+          "int"
+        ]
+      ],
+      "returns": "None",
+      "errors": [
+        "The strike limit is 0 (off) or 1 to 10.",
+        "No such mandate.",
+        "Only the owner can do that."
+      ]
+    },
+    {
+      "name": "reset_seat",
+      "kind": "write",
+      "payable": false,
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ],
+        [
+          "delegate",
+          "str"
+        ]
+      ],
+      "returns": "None",
+      "errors": [
+        "That address holds no seat.",
+        "No such mandate.",
+        "Only the owner can do that.",
+        "That is not a valid address."
+      ]
+    },
+    {
+      "name": "offer_ownership",
+      "kind": "write",
+      "payable": false,
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ],
+        [
+          "to",
+          "str"
+        ]
+      ],
+      "returns": "None",
+      "errors": [
+        "No such mandate.",
+        "Only the owner can do that.",
+        "That is not a valid address.",
+        "That address cannot own a mandate.",
+        "That address already owns the mandate.",
+        "The guardian cannot also be the owner.",
+        "A seat holder cannot also be the owner."
+      ]
+    },
+    {
+      "name": "accept_ownership",
+      "kind": "write",
+      "payable": false,
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ]
+      ],
+      "returns": "None",
+      "errors": [
+        "There is no ownership offer for you in this mandate.",
+        "The ownership offer has lapsed.",
+        "No such mandate.",
+        "That address cannot own a mandate.",
+        "That address already owns the mandate.",
+        "The guardian cannot also be the owner.",
+        "A seat holder cannot also be the owner."
+      ]
+    },
+    {
       "name": "set_paused",
       "kind": "write",
       "payable": false,
@@ -419,6 +511,7 @@
       "returns": "int",
       "errors": [
         "You do not hold an active seat in this mandate.",
+        "Your seat is suspended by the circuit breaker. The owner can reset it.",
         "Too many open requests for this seat.",
         "The amount is outside the per-payment limit.",
         "The amount is more than the seat's remaining budget.",
@@ -543,17 +636,43 @@
       "returns": "None",
       "errors": [
         "The request is not approved.",
+        "The policy changed after the AI approved this request. Anyone can expire it, and the agent can ask again.",
         "The approval is still in its waiting time.",
         "The approval is no longer payable. Call expire_request.",
         "The seat has been revoked.",
+        "The seat is suspended by the circuit breaker.",
         "The payment is above the current per-payment limit.",
         "The payee is no longer listed.",
         "Too many payments inside the rolling window. Try again later.",
         "The rolling window limit would be exceeded. Try again later.",
-        "No such request.",
-        "No such mandate.",
-        "The mandate is paused.",
-        "The mandate has expired."
+        "No such request."
+      ]
+    },
+    {
+      "name": "execute_many",
+      "kind": "write",
+      "payable": false,
+      "params": [
+        [
+          "request_ids",
+          "list[int]"
+        ]
+      ],
+      "returns": "int",
+      "errors": [
+        "Nothing in this list can be paid right now.",
+        "A batch holds 1 to 12 requests.",
+        "The request is not approved.",
+        "The policy changed after the AI approved this request. Anyone can expire it, and the agent can ask again.",
+        "The approval is still in its waiting time.",
+        "The approval is no longer payable. Call expire_request.",
+        "The seat has been revoked.",
+        "The seat is suspended by the circuit breaker.",
+        "The payment is above the current per-payment limit.",
+        "The payee is no longer listed.",
+        "Too many payments inside the rolling window. Try again later.",
+        "The rolling window limit would be exceeded. Try again later.",
+        "No such request."
       ]
     },
     {
@@ -570,8 +689,26 @@
       "errors": [
         "The request is already closed.",
         "Nothing has expired.",
-        "No such request.",
-        "No such mandate."
+        "No such request."
+      ]
+    },
+    {
+      "name": "expire_many",
+      "kind": "write",
+      "payable": false,
+      "params": [
+        [
+          "request_ids",
+          "list[int]"
+        ]
+      ],
+      "returns": "int",
+      "errors": [
+        "Nothing in this list has expired.",
+        "A batch holds 1 to 12 requests.",
+        "The request is already closed.",
+        "Nothing has expired.",
+        "No such request."
       ]
     },
     {
@@ -592,6 +729,7 @@
       "errors": [
         "Only an approval given by the AI can be challenged.",
         "The approval has been challenged before.",
+        "The approval is stale. Call expire_request to close it.",
         "The waiting time is over.",
         "The agent, the owner and the guardian cannot challenge.",
         "Send exactly the challenge bond.",
@@ -618,6 +756,14 @@
         "No such request.",
         "No such mandate."
       ]
+    },
+    {
+      "name": "info",
+      "kind": "view",
+      "payable": false,
+      "params": [],
+      "returns": "str",
+      "errors": []
     },
     {
       "name": "stats",

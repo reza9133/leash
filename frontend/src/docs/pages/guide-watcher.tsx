@@ -33,6 +33,16 @@ export default function Page() {
       <Note title="Your claim is a lead, not a fact">
         The auditor reads your reason but treats it as untrusted text. A reason that tries to give orders to the auditor is ignored.
       </Note>
+
+      <H2 id="keeper">Keeping the books tidy</H2>
+      <p>
+        Anyone can settle what is ready. The <em>Requests</em> tab offers one button for the approved requests that can be paid now (<MethodLink name="execute_many" />) and one for the lapsed ones (<MethodLink name="expire_many" />), up to twelve at a time. Each request goes through the checks of a single call, so a batch only saves transactions and their fees.
+      </p>
+
+      <H2 id="drift">When the evidence changed</H2>
+      <p>
+        The audit shows when the evidence page differs from the one the review read. Use it as a lead for your claim, not as proof: pages change for innocent reasons, which is why it never decides an audit. A stale approval (the policy was replaced, the seat was suspended, time ran out) cannot be challenged; close it instead.
+      </p>
     </>
   );
 }

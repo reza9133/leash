@@ -13,6 +13,7 @@ export const DOC_GROUPS = ["Start here", "Concepts", "Reference", "Guides", "Mor
 export type DocGroup = (typeof DOC_GROUPS)[number];
 
 export const DOC_PAGES: DocPage[] = [
+  { slug: "whats-new", title: "What is new in 2.0", group: "Start here", summary: "GenVM v0.4 and Consensus v0.6, plus policy-bound approvals, a circuit breaker, ownership transfer and keeper batches." },
   { slug: "overview", title: "What is Leash", group: "Start here", summary: "The idea in five minutes: a budget with limits that an AI reviewer can only tighten." },
   { slug: "quickstart", title: "Quick start", group: "Start here", summary: "Create a mandate, give an agent a seat and watch a request go through, in about ten minutes." },
   { slug: "wallet-network", title: "Wallet and network", group: "Start here", summary: "How wallets are found, how to connect and disconnect, and how to switch to GenLayer Studionet." },
@@ -24,7 +25,7 @@ export const DOC_PAGES: DocPage[] = [
   { slug: "ai-review", title: "The AI review", group: "Concepts", summary: "What the validators read, how risk is scored and why the review cannot widen a limit." },
   { slug: "challenges", title: "Challenges and audits", group: "Concepts", summary: "How a watcher stops a bad approval, what the bond is and when a reward is paid." },
 
-  { slug: "contract-interface", title: "Contract interface", group: "Reference", summary: "All 29 public methods: parameters, who may call them and the errors they raise." },
+  { slug: "contract-interface", title: "Contract interface", group: "Reference", summary: "All 36 public methods: parameters, who may call them and the errors they raise." },
   { slug: "views-and-data", title: "Views and data", group: "Reference", summary: "The JSON that each read method returns, and how to read it with genlayer-js." },
   { slug: "errors", title: "Errors", group: "Reference", summary: "Every message the contract can raise, what causes it and how to fix it." },
   { slug: "deployment", title: "Deployment", group: "Reference", summary: "The deployed address, deploying your own copy and hosting this frontend." },

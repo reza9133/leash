@@ -52,6 +52,21 @@ export default function Page() {
       <Note tone="tip" title="Watchers work for you">
         A challenge costs the watcher a bond and, when it is right, costs the mandate 10% of the payment and saves the payment. Mandates with obvious policies are easy to audit.
       </Note>
+
+      <H2 id="breaker">Let the circuit breaker watch your agents</H2>
+      <p>
+        Switch it on with <MethodLink name="set_breaker" /> (the Manage tab). A strike is counted when you or the guardian veto an approved request, when an audit vetoes one, and when an agent writes a purpose that tries to steer the reviewer. At the limit you chose the seat is suspended at once: it cannot file requests, and everything it had open can be closed by anyone. The money it had reserved is released. Look at the strikes on the Seats tab; lift a suspension with <MethodLink name="reset_seat" /> only when you know why it happened.
+      </p>
+
+      <H2 id="policy-change">Changing the policy</H2>
+      <p>
+        <MethodLink name="set_policy" /> replaces the text for everything that is judged from now on. Approvals the AI gave under the old text lapse: they cannot be paid or challenged, and anyone can close them, after which the agent files the request again. Approvals that you or the guardian gave are not affected, because a human can read the new text. Sending the text that is already in force changes nothing.
+      </p>
+
+      <H2 id="handover">Handing a mandate to someone else</H2>
+      <p>
+        <MethodLink name="offer_ownership" /> names the heir; the heir calls <MethodLink name="accept_ownership" /> within seven days. Until then you keep every right and can withdraw or replace the offer. The heir cannot be the guardian or an active seat holder, which is checked again at acceptance. After it, the old owner has no owner rights, and seats, payees, requests, limits and the guardian stay exactly as they were.
+      </p>
     </>
   );
 }

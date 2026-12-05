@@ -111,6 +111,7 @@ export function Overview({ m, now }: { m: MandateRow; now: number }) {
               { label: "AI rejects above", value: `risk ${m.reject_risk}` },
               { label: "Human decides within", value: formatDuration(m.escalation_window) },
               { label: "Approval payable for", value: formatDuration(m.exec_grace) },
+              { label: "Circuit breaker", value: m.strike_limit > 0 ? `Suspends a seat after ${m.strike_limit} strike${m.strike_limit === 1 ? "" : "s"}` : "Off", hint: "Strikes are vetoes and attempts to steer the reviewer." },
               { label: "Ends", value: m.expires_at ? (ended ? `Ended ${formatDateTime(m.expires_at)}` : formatDateTime(m.expires_at)) : "Never" },
               { label: "Created", value: formatDateTime(m.created) },
             ]}

@@ -1,11 +1,13 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { api } from "../lib/api";
+import { api, write } from "../lib/api";
 import { useAsync, useDocumentTitle, useNow } from "../lib/hooks";
 import { roleOf, seatOf } from "../lib/roles";
+import { formatDateTime, sameAddr } from "../lib/format";
+import { useAction } from "../lib/useAction";
 import { useWallet } from "../lib/wallet/wallet";
 import { PageHead, RoleChip } from "../components/Common";
-import { Address, ButtonLink, Chip, EmptyState, ErrorState, TabPanel, Tabs } from "../components/ui";
+import { Address, Button, ButtonLink, Callout, Chip, EmptyState, ErrorState, TabPanel, Tabs } from "../components/ui";
 import { PageLoader } from "../components/Spinners";
 import { Overview } from "./mandate/Overview";
 import { RequestsTab } from "./mandate/RequestsTab";
@@ -14,6 +16,25 @@ import { Manage } from "./mandate/Manage";
 
 type TabId = "overview" | "requests" | "seats" | "manage";
 const TAB_IDS: TabId[] = ["overview", "requests", "seats", "manage"];
+
+function OfferBanner({ id, owner, until }: { id: number; owner: string; until: number }) {
+  const act = useAction();
+  return (
+    <div className="page" data-testid="ownership-offer">
+      <Callout tone="tip" title="This mandate was offered to you">
+        <p>
+          <Address value={owner} /> offered you ownership until {formatDateTime(until)}. Accepting gives you the owner rights and the money the owner could withdraw. Seats, payees, requests and limits stay as they are.
+        </p>
+        <div className="row">
+          <Button variant="primary" busy={act.busy} onClick={() => void act.run(() => write.acceptOwnership(id))} data-testid="offer-accept">
+            Accept ownership
+          </Button>
+          {act.error && <span className="field__error" role="alert">{act.error}</span>}
+        </div>
+      </Callout>
+    </div>
+  );
+}
 
 export default function Mandate() {
   const params = useParams();
@@ -66,8 +87,12 @@ export default function Mandate() {
               Guardian <Address value={m.guardian} />
             </span>
           )}
+          {m.strike_limit > 0 && <Chip tone="info" title={`A seat is suspended after ${m.strike_limit} strike${m.strike_limit === 1 ? "" : "s"}`}>Breaker: {m.strike_limit}</Chip>}
+          {m.pending_owner && <Chip tone="accent" title={`Offered to ${m.pending_owner}`}>Handover offered</Chip>}
         </span>
       </PageHead>
+
+      {m.pending_owner && sameAddr(m.pending_owner, w.account) && now < m.offer_until && <OfferBanner id={m.id} owner={m.owner} until={m.offer_until} />}
 
       <div className="page">
         <Tabs<TabId>

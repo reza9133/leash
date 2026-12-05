@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Send } from "lucide-react";
+import { Banknote, Send, Trash2 } from "lucide-react";
 import { api, write } from "../../lib/api";
 import { formatGen, weiToGenText } from "../../lib/format";
-import { useAsync } from "../../lib/hooks";
+import { useAsync, useNow } from "../../lib/hooks";
+import { lapseOf } from "../../lib/roles";
 import { useAction } from "../../lib/useAction";
-import { LIMITS } from "../../lib/types";
-import type { MandateRow } from "../../lib/types";
+import { LIMITS, S } from "../../lib/types";
+import type { MandateRow, RequestRow } from "../../lib/types";
 import { checkAddress, checkAmount, checkEvidence, checkText, looksLikeSteering } from "../../lib/validate";
 import { Gen } from "../../components/Common";
 import { AddressInput, Counter, Field, GenInput, TextArea } from "../../components/Fields";
@@ -101,6 +102,40 @@ function RequestForm({ m, me }: { m: MandateRow; me: string }) {
   );
 }
 
+/** Keeper batches: anyone can settle the ready and the lapsed requests of this page in one transaction each. */
+function KeeperBar({ m, rows }: { m: MandateRow; rows: RequestRow[] }) {
+  const now = useNow(15000);
+  const pay = useAction();
+  const close = useAction();
+  const live = !m.paused && !(m.expires_at !== 0 && now >= m.expires_at);
+  const payable = live
+    ? rows.filter((r) => r.state === S.APPROVED && lapseOf(r, m, now) === "" && now >= r.ready_at && now < r.ready_at + m.exec_grace).map((r) => r.id).slice(0, LIMITS.maxBatch)
+    : [];
+  const closable = rows.filter((r) => lapseOf(r, m, now) !== "").map((r) => r.id).slice(0, LIMITS.maxBatch);
+  if (payable.length === 0 && closable.length === 0) return null;
+  return (
+    <div className="keeper" data-testid="keeper-bar" role="group" aria-label="Settle several requests at once">
+      <div className="keeper__text">
+        <strong>Keeper batch</strong>
+        <span className="muted">One transaction for up to {LIMITS.maxBatch} requests. Each one goes through the same checks as a single call, and every transaction pays a network fee.</span>
+      </div>
+      <div className="row">
+        {payable.length > 0 && (
+          <Button variant="primary" size="sm" busy={pay.busy} icon={<Banknote size={14} />} onClick={() => void pay.run(() => write.executeMany(payable))} data-testid="keeper-pay">
+            Pay {payable.length} ready
+          </Button>
+        )}
+        {closable.length > 0 && (
+          <Button size="sm" busy={close.busy} icon={<Trash2 size={14} />} onClick={() => void close.run(() => write.expireMany(closable))} data-testid="keeper-close">
+            Close {closable.length} lapsed
+          </Button>
+        )}
+      </div>
+      {(pay.error || close.error) && <p className="field__error" role="alert">{pay.error ?? close.error}</p>}
+    </div>
+  );
+}
+
 export function RequestsTab({ m, me, isSeat }: { m: MandateRow; me: string | null; isSeat: boolean }) {
   const [page, setPage] = useState(0);
   const list = useAsync(() => api.requests(m.id, page * PAGE, PAGE), [m.id, page], { interval: 20000 });
@@ -113,6 +148,7 @@ export function RequestsTab({ m, me, isSeat }: { m: MandateRow; me: string | nul
         {list.data && list.data.length === 0 && (
           <EmptyState title="No requests yet">{isSeat ? "File the first request with the form." : "Agents with a seat can file payment requests. They show up here as soon as they do."}</EmptyState>
         )}
+        {list.data && list.data.length > 0 && me && <KeeperBar m={m} rows={list.data} />}
         {list.data && list.data.length > 0 && <RequestList rows={list.data} me={me} />}
         {pages > 1 && (
           <div className="row row--between">

@@ -7,6 +7,21 @@ export interface ErrorHelp {
 }
 
 export const ERROR_HELP: Record<string, ErrorHelp> = {
+  "[LLM_ERROR] the reviewer could not be reached": { cause: "The node could not get an answer from the model (a provider error, a timeout, or a reply that was not text).", fix: "Nothing was changed. Wait a moment and call the same method again." },
+  "A batch holds 1 to 12 requests.": { cause: "A batch call got an empty list or more than twelve ids.", fix: "Send between one and twelve request ids." },
+  "Nothing in this list can be paid right now.": { cause: "None of the requests in the batch is payable at this moment: still waiting, lapsed, over a limit, or the mandate is paused.", fix: "Look at each request on its page; call again when one is ready." },
+  "Nothing in this list has expired.": { cause: "None of the requests in the batch has run out of road.", fix: "Only requests past their deadline, with an ended mandate or a revoked or suspended seat, or with a lapsed AI approval can be expired." },
+  "That address already owns the mandate.": { cause: "The offered address is the current owner.", fix: "Offer the mandate to another account." },
+  "That address cannot own a mandate.": { cause: "The address is invalid, the zero address or the contract itself.", fix: "Use the heir's own account address." },
+  "The guardian cannot also be the owner.": { cause: "The heir is the mandate's guardian.", fix: "Remove the guardian first (set_guardian with an empty string), or choose another heir." },
+  "A seat holder cannot also be the owner.": { cause: "The heir holds an active seat in this mandate.", fix: "Revoke the seat first, or choose another heir." },
+  "The ownership offer has lapsed.": { cause: "The offer is older than seven days.", fix: "Ask the owner to offer the mandate again." },
+  "There is no ownership offer for you in this mandate.": { cause: "No offer is open, or it names another account.", fix: "Check the mandate page for the account the offer names, and call from that account." },
+  "The approval is stale. Call expire_request to close it.": { cause: "The approval ran out of road (time, a revoked or suspended seat, an ended mandate, or a replaced policy), so it can no longer be challenged.", fix: "Call expire_request; the money is released." },
+  "The policy changed after the AI approved this request. Anyone can expire it, and the agent can ask again.": { cause: "The owner replaced the policy after the AI approved this request. An AI approval does not outlive the text it was given under.", fix: "Call expire_request, then the agent files the request again so it is judged under the new policy. A human approval is not affected." },
+  "The seat is suspended by the circuit breaker.": { cause: "The seat reached the owner's strike limit, so nothing it had approved can be paid.", fix: "Anyone can expire what it had open. Only the owner can lift the suspension with reset_seat." },
+  "Your seat is suspended by the circuit breaker. The owner can reset it.": { cause: "The seat reached the owner's strike limit and may not file requests.", fix: "Ask the owner to call reset_seat if the suspension was a mistake." },
+  "The strike limit is 0 (off) or 1 to 10.": { cause: "set_breaker got a number outside 0 to 10.", fix: "Send 0 to switch the breaker off, or 1 to 10." },
   "That is not a valid address.": { cause: "An address argument is not a 0x address of 20 bytes.", fix: "Check the address for typos; copy it from the wallet instead of typing it." },
   "[LLM_ERROR] the reviewer did not return valid JSON": { cause: "The model answered with text that is not JSON. The validators could not agree, so no result was stored.", fix: "Nothing was changed. Wait a moment and call the same method again." },
   "[LLM_ERROR] the reviewer did not return a JSON object": { cause: "The model answered with JSON that is not an object.", fix: "Nothing was changed. Wait a moment and call the same method again." },

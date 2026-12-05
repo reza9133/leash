@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, UserMinus, UserPlus } from "lucide-react";
+import { Plus, RotateCcw, UserMinus, UserPlus } from "lucide-react";
 import { write } from "../../lib/api";
 import { sameAddr, weiToGenText } from "../../lib/format";
 import { useAction } from "../../lib/useAction";
@@ -61,6 +61,18 @@ function RevokeButton({ m, d }: { m: MandateRow; d: DelegateRow }) {
     <>
       <Button size="sm" variant="danger" busy={act.busy} icon={<UserMinus size={14} />} onClick={() => void act.run(() => write.revokeDelegate(m.id, d.who))} data-testid={`revoke-${d.who}`}>
         Revoke
+      </Button>
+      {act.error && <span className="field__error" role="alert">{act.error}</span>}
+    </>
+  );
+}
+
+function ResetButton({ m, d }: { m: MandateRow; d: DelegateRow }) {
+  const act = useAction();
+  return (
+    <>
+      <Button size="sm" variant={d.tripped ? "primary" : "ghost"} busy={act.busy} icon={<RotateCcw size={14} />} onClick={() => void act.run(() => write.resetSeat(m.id, d.who))} data-testid={`reset-${d.who}`}>
+        {d.tripped ? "Lift suspension" : "Clear strikes"}
       </Button>
       {act.error && <span className="field__error" role="alert">{act.error}</span>}
     </>
@@ -146,6 +158,7 @@ export function Seats({ m, me, role }: { m: MandateRow; me: string | null; role:
                   <th className="num">Filed</th>
                   <th className="num">Paid</th>
                   <th className="num">Refused</th>
+                  <th className="num" title="Vetoes and attempts to steer the reviewer, counted for the circuit breaker">Strikes</th>
                   {staff && <th />}
                 </tr>
               </thead>
@@ -156,7 +169,7 @@ export function Seats({ m, me, role }: { m: MandateRow; me: string | null; role:
                       <Address value={d.who} />
                       {sameAddr(d.who, me) && <span className="muted"> you</span>}
                     </td>
-                    <td>{d.active ? <Chip tone="ok" dot>Active</Chip> : <Chip tone="neutral">Revoked</Chip>}</td>
+                    <td>{!d.active ? <Chip tone="neutral">Revoked</Chip> : d.tripped ? <Chip tone="bad" dot title="The circuit breaker suspended this seat. Only the owner can lift it.">Suspended</Chip> : <Chip tone="ok" dot>Active</Chip>}</td>
                     <td className="num"><Gen wei={d.budget} /></td>
                     <td className="num"><Gen wei={d.spent} /></td>
                     <td className="num"><Gen wei={d.held} /></td>
@@ -165,6 +178,7 @@ export function Seats({ m, me, role }: { m: MandateRow; me: string | null; role:
                     <td className="num">{d.requested}</td>
                     <td className="num">{d.executed}</td>
                     <td className="num" title={`${d.rejected} rejected, ${d.vetoed} vetoed`}>{d.rejected + d.vetoed}</td>
+                    <td className="num" title={m.strike_limit > 0 ? `The breaker suspends a seat at ${m.strike_limit}` : "The circuit breaker is off"}>{d.strikes}{m.strike_limit > 0 ? ` / ${m.strike_limit}` : ""}</td>
                     {staff && (
                       <td>
                         <div className="row">
@@ -173,6 +187,7 @@ export function Seats({ m, me, role }: { m: MandateRow; me: string | null; role:
                               {d.active ? "Change budget" : "Restore"}
                             </Button>
                           )}
+                          {owner && (d.tripped || d.strikes > 0) && <ResetButton m={m} d={d} />}
                           {d.active && <RevokeButton m={m} d={d} />}
                         </div>
                       </td>

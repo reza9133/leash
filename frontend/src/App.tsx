@@ -10,6 +10,7 @@ const Mandate = lazy(() => import("./pages/Mandate"));
 const Request = lazy(() => import("./pages/Request"));
 const Explorer = lazy(() => import("./pages/Explorer"));
 const Docs = lazy(() => import("./pages/Docs"));
+const Demo = lazy(() => import("./pages/Demo"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 /** Scrolls to the top on a new page, but leaves the position alone when only the query string changes. */
@@ -35,6 +36,7 @@ export default function App() {
             <Route path="/app/mandates/:id" element={<Mandate />} />
             <Route path="/app/requests/:id" element={<Request />} />
             <Route path="/explore" element={<Explorer />} />
+            <Route path="/demo" element={<Demo />} />
             <Route path="/docs" element={<Navigate to="/docs/overview" replace />} />
             <Route path="/docs/:slug/:anchor?" element={<Docs />} />
             <Route path="*" element={<NotFound />} />

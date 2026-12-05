@@ -9,6 +9,7 @@ import { STATUS_TEXT } from "../lib/receipt";
 import { THEMES, setTheme, useTheme, type ThemeName } from "../lib/theme";
 import { dismissTx, useTxs, type TxEntry } from "../lib/tx";
 import { ConnectModal, NetworkBanner, WalletButton } from "./WalletUI";
+import { DeploymentBanner } from "./DeploymentBanner";
 import { GitHubIcon, XIcon } from "./Icons";
 import { GenLayerMark, LeashMark, Wordmark } from "./Logo";
 import { ConsensusSpinner, OrbitLoader, type ConsensusPhase } from "./Spinners";
@@ -43,6 +44,7 @@ export function ThemeSwitch() {
 const NAV = [
   { to: "/app", label: "App" },
   { to: "/explore", label: "Explorer" },
+  { to: "/demo", label: "Demo" },
   { to: "/docs", label: "Docs" },
 ];
 
@@ -271,6 +273,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </a>
       <Header />
       <NetworkBanner />
+      <DeploymentBanner />
       <main id="main" tabIndex={-1} className="main">
         {children}
       </main>

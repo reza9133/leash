@@ -4,7 +4,7 @@ import { ArrowLeft, Ban, BadgeCheck, Banknote, Gavel, Hourglass, ScanSearch, Shi
 import { api, write } from "../lib/api";
 import { formatDateTime, formatDuration, formatGen, sameAddr } from "../lib/format";
 import { useAsync, useDocumentTitle, useNow } from "../lib/hooks";
-import { requestActions, roleOf, type ActionState } from "../lib/roles";
+import { LAPSE_TEXT, lapseOf, requestActions, roleOf, type ActionState } from "../lib/roles";
 import { useAction } from "../lib/useAction";
 import { BOND_LABEL, BY, BY_LABEL, FLAG_LABEL, LIMITS, OPEN_STATES, S, stateName } from "../lib/types";
 import type { AuditInfo, MandateRow, RequestRow, ReviewInfo } from "../lib/types";
@@ -147,7 +147,10 @@ const byText = (n: number): string => (BY_LABEL[n] ?? "nobody").replace(/^The /,
 
 function headline(r: RequestRow, m: MandateRow, stale: boolean, now: number): string {
   const st = stateName(r.state);
-  if (stale && OPEN_STATES.includes(r.state)) return "This request ran out of time, or its mandate or seat went away. Anyone can close it, which releases any reserved money.";
+  if (stale && OPEN_STATES.includes(r.state)) {
+    const why = lapseOf(r, m, now);
+    return `${why ? LAPSE_TEXT[why] + " " : ""}Anyone can close it, which releases any reserved money.`;
+  }
   switch (st) {
     case "PENDING":
       return "Filed and waiting for its AI review. Anyone can start the review.";
@@ -289,6 +292,11 @@ export default function Request() {
                 ]}
               />
             </section>
+          )}
+          {r.audit?.drift && (
+            <Callout tone="warn" title="The evidence page changed since the approval">
+              The audit read a page that differs from the one the review read. That is information for the watcher and the owner; it did not decide the audit, because pages change for innocent reasons.
+            </Callout>
           )}
           {r.audit && <Verdict title={r.audit.upheld === undefined ? "Audit" : r.audit.upheld ? "Audit: challenge upheld" : "Audit: challenge dismissed"} info={r.audit} />}
 

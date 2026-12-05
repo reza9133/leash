@@ -7,7 +7,7 @@
 // and it ends as done or failed. A decided transaction can still carry a contract error (the call was refused),
 // so the outcome is read from the receipt, not from the status alone.
 import { CONTRACT_ADDRESS } from "../config";
-import { getReader, getWriter, errorText } from "./client";
+import { getReader, getWriter, errorText, feesFor } from "./client";
 import { createStore, safeStorage, useStore } from "./store";
 import { isDecided, outcome, STATUS_TEXT } from "./receipt";
 import { describeWalletError, ensureWalletReady, WalletNotReady } from "./wallet/wallet";
@@ -32,6 +32,7 @@ export interface TxEntry {
 
 const KEY = "leash.tx.v1";
 const SLOW = new Set(["review", "audit"]);
+export const BATCH_LABELS = new Set(["execute_many", "expire_many"]);
 
 function load(): TxEntry[] {
   try {
@@ -74,7 +75,7 @@ export const useDataVersion = () => useStore(dataStore).version;
 
 // ---- running a write -------------------------------------------------------------------------------------------------------
 
-type Arg = string | number | bigint | boolean | null;
+type Arg = string | number | bigint | boolean | null | Arg[];
 
 export interface TxRequest {
   fn: string;
@@ -125,7 +126,14 @@ export async function runTx(req: TxRequest): Promise<TxResult> {
   let hash: string;
   try {
     const client = await getWriter(account, provider);
-    hash = await client.writeContract({ address: CONTRACT_ADDRESS, functionName: req.fn, args: req.args, ...(req.value ? { value: req.value } : {}) });
+    const fees = await feesFor(client, req, account);
+    hash = await client.writeContract({
+      address: CONTRACT_ADDRESS,
+      functionName: req.fn,
+      args: req.args,
+      ...(req.value ? { value: req.value } : {}),
+      ...(fees ? { fees } : {}),
+    });
   } catch (err) {
     const rejected = (err as { code?: number })?.code === 4001 || /user rejected|user denied|rejected the request/i.test(errorText(err));
     const message = rejected ? "You closed the request in your wallet. Nothing was sent." : describeWalletError(err);

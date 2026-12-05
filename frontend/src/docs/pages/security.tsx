@@ -35,6 +35,11 @@ export default function Page() {
           <tr><td>A stolen guardian key</td><td>It can pause, veto and revoke, which only stop things; it cannot resume, reconfigure or withdraw</td></tr>
           <tr><td>The owner tightens a limit after approving</td><td>The payment is checked again and refused if it no longer fits</td></tr>
           <tr><td>An unreadable evidence page</td><td>Retries, then a human decides</td></tr>
+          <tr><td>The owner tightens the policy after the AI approved</td><td>The AI approval lapses; it cannot be paid or challenged and anyone can close it</td></tr>
+          <tr><td>An agent that keeps getting stopped</td><td>The circuit breaker suspends the seat after the owner's number of strikes</td></tr>
+          <tr><td>The evidence page is swapped after the review</td><td>The audit reports drift; the veto, the challenge and the hard limits still apply</td></tr>
+          <tr><td>A mandate is handed to the wrong account</td><td>Two steps: the heir has to accept within seven days, the owner can withdraw the offer, and the checks run again at acceptance</td></tr>
+          <tr><td>A keeper batch is used to get around a limit</td><td>Every request in a batch goes through exactly the checks of a single call</td></tr>
           <tr><td>The model returns garbage</td><td>The call fails and nothing is stored</td></tr>
         </tbody>
       </DocTable>

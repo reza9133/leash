@@ -3,7 +3,7 @@
 const envAddress = (import.meta.env.VITE_LEASH_ADDRESS as string | undefined)?.trim();
 
 /** The deployed Leash contract on GenLayer Studionet. */
-export const CONTRACT_ADDRESS: string = envAddress || "0x13Ad9bC5C0a1fcC19f5C410b6685EB6029893CB5";
+export const CONTRACT_ADDRESS: string = envAddress || "0x3BD138A5230dc5bC2ACec0d41d19cA665afE0b39";
 
 /** GenLayer Studionet, as defined by the GenLayer SDK. */
 export const CHAIN = {

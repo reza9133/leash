@@ -44,6 +44,19 @@ export default function Page() {
       <Note title="Everything is checked twice">
         Limits are checked when the request is filed and again when it is paid, so tightening the rules protects requests that were approved earlier.
       </Note>
+
+      <H2 id="lapse">Why an open request can run out of road</H2>
+      <p>The contract tells every open request why it can be closed by anyone (the <code>lapse</code> field of its row):</p>
+      <DocTable>
+        <thead><tr><th>lapse</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>time</code></td><td>Nobody acted before the deadline: the decision window of a pending or escalated request, or the payment grace of an approved one.</td></tr>
+          <tr><td><code>ended</code></td><td>The mandate expired.</td></tr>
+          <tr><td><code>seat</code></td><td>The seat was revoked.</td></tr>
+          <tr><td><code>breaker</code></td><td>The circuit breaker suspended the seat.</td></tr>
+          <tr><td><code>policy</code></td><td>The AI approved it under a policy text that was replaced since. Human approvals never lapse this way.</td></tr>
+        </tbody>
+      </DocTable>
     </>
   );
 }

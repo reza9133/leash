@@ -2,11 +2,12 @@
 import { readView } from "./client";
 import { runTx, type TxResult } from "./tx";
 import { LIMITS } from "./types";
-import type { Allowance, MandateRow, RequestRow, Solvency, Stats } from "./types";
+import type { Allowance, ContractInfo, MandateRow, RequestRow, Solvency, Stats } from "./types";
 
 const PAGE = LIMITS.maxPage;
 
 export const api = {
+  info: () => readView<ContractInfo>("info"),
   stats: () => readView<Stats>("stats"),
   solvency: () => readView<Solvency>("solvency"),
   mandate: (id: number) => readView<MandateRow>("get_mandate", [id]),
@@ -46,4 +47,12 @@ export const write = {
   expire: (id: number): W => runTx({ fn: "expire_request", label: `Close request #${id}`, args: [id] }),
   challenge: (id: number, reason: string, bond: bigint): W => runTx({ fn: "challenge", label: `Challenge request #${id}`, value: bond, args: [id, reason] }),
   audit: (id: number): W => runTx({ fn: "audit", label: `Audit of request #${id}`, args: [id] }),
+  /** Circuit breaker: 0 switches it off, 1 to 10 is the strike limit. */
+  setBreaker: (id: number, limit: number): W => runTx({ fn: "set_breaker", label: limit === 0 ? "Switch the breaker off" : `Set the breaker to ${limit} strike${limit === 1 ? "" : "s"}`, args: [id, limit] }),
+  resetSeat: (id: number, delegate: string): W => runTx({ fn: "reset_seat", label: "Reset seat", args: [id, delegate] }),
+  offerOwnership: (id: number, to: string): W => runTx({ fn: "offer_ownership", label: to ? "Offer ownership" : "Withdraw ownership offer", args: [id, to] }),
+  acceptOwnership: (id: number): W => runTx({ fn: "accept_ownership", label: "Accept ownership", args: [id] }),
+  /** Keeper batches: one transaction for up to twelve requests. */
+  executeMany: (ids: number[]): W => runTx({ fn: "execute_many", label: `Pay ${ids.length} request${ids.length === 1 ? "" : "s"}`, args: [ids] }),
+  expireMany: (ids: number[]): W => runTx({ fn: "expire_many", label: `Close ${ids.length} request${ids.length === 1 ? "" : "s"}`, args: [ids] }),
 };
