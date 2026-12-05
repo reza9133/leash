@@ -1,0 +1,66 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+env:
+  GENVM_VERSION: v0.6.0-rc16 # the runner Studionet executes
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Static safety rules
+        run: genvm-lint lint contracts/leash.py
+      - name: ABI of the exact runner (must be committed)
+        run: python3 scripts/abi.py --check
+      - name: Local test suite
+        run: python3 -m pytest -q --junitxml=reports/local-tests.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: local-tests, path: reports/local-tests.xml }
+
+  frontend:
+    runs-on: ubuntu-latest
+    needs: contract
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run check:contract && npm run typecheck && npm test
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - name: Browser flows against the real contract on the mock chain
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          node tests/e2e/mock/selftest.mjs
+          node tests/e2e/wallet-flows.mjs
+          node tests/e2e/app-flows.mjs
+          node tests/e2e/milestone-flows.mjs
+
+  rehearsal:
+    runs-on: ubuntu-latest
+    needs: contract
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -r requirements.txt
+      - name: Offline rehearsal of the live script (real contract, scripted model)
+        run: bash rehearsal/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: rehearsal-report, path: reports/rehearsal }
