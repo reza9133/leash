@@ -1,0 +1,11 @@
+# Cloudflare Pages / Netlify: let the walkthrough be fetched, seeked and embedded from anywhere.
+/demo/*
+  Access-Control-Allow-Origin: *
+  Accept-Ranges: bytes
+  Cache-Control: public, max-age=86400
+/demo/*.mp4
+  Content-Type: video/mp4
+/demo/*.webm
+  Content-Type: video/webm
+/demo/*.vtt
+  Content-Type: text/vtt; charset=utf-8

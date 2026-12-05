@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leash walkthrough</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b0d11; color: #eef1f5; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { width: min(1100px, 100%); padding: 1rem; }
+  video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; border-radius: 14px; box-shadow: 0 20px 60px -20px rgba(255, 90, 31, .35); }
+  nav { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin-top: .8rem; font-size: .9rem; }
+  nav a { color: #ff8456; text-decoration: none; } nav a:hover { text-decoration: underline; }
+  nav span { margin-left: auto; opacity: .6; }
+</style>
+</head>
+<body>
+<main>
+  <!-- Plain relative paths and no script: plays from a folder, file://, any static host, or inside an <iframe>. -->
+  <video controls preload="metadata" playsinline poster="leash-walkthrough.jpg">
+    <source src="leash-walkthrough.mp4" type="video/mp4">
+    <source src="leash-walkthrough.webm" type="video/webm">
+    <track kind="captions" src="leash-walkthrough.vtt" srclang="en" label="English" default>
+    Your browser cannot play this video. <a href="leash-walkthrough.mp4">Download the MP4</a>.
+  </video>
+  <nav>
+    <a href="leash-walkthrough.mp4" download>Download MP4</a>
+    <a href="leash-walkthrough.webm" download>Download WebM</a>
+    <span>Leash: spending mandates for autonomous agents</span>
+  </nav>
+</main>
+</body>
+</html>
