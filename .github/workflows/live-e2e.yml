@@ -1,0 +1,44 @@
+name: live-e2e
+# Runs the live script against Studionet and commits the report to the repository.
+# Needs the repository secrets OWNER_KEY and AGENT_KEY (WATCHER_KEY and LEASH_ADDRESS are optional).
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Scenarios (comma separated, empty = all). migration,ownership,breaker need no AI and are quick."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      OWNER_KEY: ${{ secrets.OWNER_KEY }}
+      AGENT_KEY: ${{ secrets.AGENT_KEY }}
+      WATCHER_KEY: ${{ secrets.WATCHER_KEY }}
+      LEASH_ADDRESS: ${{ secrets.LEASH_ADDRESS }}
+      GENVM_VERSION: v0.6.0-rc16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -r requirements.txt && npm install --no-audit --no-fund
+      - name: Local checks and the live run
+        run: |
+          if [ -n "${{ inputs.only }}" ]; then bash scripts/run-all.sh --only "${{ inputs.only }}"; else bash scripts/run-all.sh; fi
+      - name: Commit the report
+        if: always()
+        run: |
+          git config user.name "leash-bot"
+          git config user.email "leash-bot@users.noreply.github.com"
+          git add reports abi/leash.abi.json
+          git diff --cached --quiet || { git commit -m "Live run report ${GITHUB_RUN_ID}" && git push; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: live-report, path: reports }
