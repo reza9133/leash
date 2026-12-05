@@ -1,0 +1,69 @@
+WEBVTT
+
+1
+00:00:00.180 --> 00:00:04.263
+Leash: a spending mandate for autonomous agents. The AI reviewer can only say no.
+
+2
+00:00:04.263 --> 00:00:12.259
+Release 2.0 runs on GenVM v0.4 and adds a circuit breaker, ownership transfer, keeper batches and policy-bound approvals.
+
+3
+00:00:12.259 --> 00:00:25.456
+The owner writes the spending policy in plain words and funds a mandate.
+
+4
+00:00:25.456 --> 00:01:12.328
+An agent gets a seat with its own budget. Everyone else can only watch.
+
+5
+00:01:12.328 --> 00:01:19.498
+New: the circuit breaker. After two strikes a seat is suspended on its own.
+
+6
+00:01:19.498 --> 00:01:42.858
+The agent asks to pay someone. The contract checks every limit with plain arithmetic.
+
+7
+00:01:42.858 --> 00:02:00.416
+Anyone can ask for the review. The AI reads the policy and the evidence page, and it can only lower what the code allows.
+
+8
+00:02:00.416 --> 00:02:24.630
+New: keeper batches. One transaction pays every request that is ready, each through the same checks.
+
+9
+00:02:24.630 --> 00:02:34.819
+The AI approved request 3. Now the owner tightens the policy...
+
+10
+00:02:34.819 --> 00:02:42.955
+New: an AI approval does not outlive the policy it was given under. It cannot be paid; anyone can close it.
+
+11
+00:02:42.955 --> 00:03:39.075
+Two vetoes by the owner count as two strikes...
+
+12
+00:03:39.075 --> 00:03:43.329
+...and the seat is suspended. It cannot file requests, and everything it had open can be closed by anyone.
+
+13
+00:03:43.329 --> 00:03:45.132
+Only the owner can lift the suspension.
+
+14
+00:03:45.132 --> 00:03:53.700
+New: handing a mandate over takes two steps. The owner makes an offer...
+
+15
+00:03:53.700 --> 00:04:00.925
+...and the heir accepts. Until then nothing changes.
+
+16
+00:04:00.925 --> 00:04:05.214
+Everything you saw ran on the real contract. The documentation lists every method, every error and every limit.
+
+17
+00:04:05.214 --> 00:04:08.821
+Leash 2.0: GenVM v0.4, Consensus v0.6 fees, and an AI that can only say no.

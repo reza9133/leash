@@ -123,7 +123,7 @@ export async function startMock(opts = {}) {
         const p = params[0];
         const [data] = fromRlp(p.data, "bytes");
         const call = calldata.decode(data);
-        const method2 = call.get("method");
+        const method2 = call.get("method") ?? call.get("");
         const args = call.get("args") ?? [];
         const r = await ask({ op: p.type === "write" ? "view" : "view", fn: method2, args });
         if (!r.ok) throw Object.assign(new Error(r.error.replace(/^[A-Za-z]+Error:\s*/, "")), { code: -32000 });
@@ -133,16 +133,23 @@ export async function startMock(opts = {}) {
       case "eth_sendTransaction": {
         const p = params[0];
         const decoded = decodeFunctionData({ abi: CONSENSUS.abi, data: p.data });
-        const txData = decoded.args[decoded.args.length - 1] ?? decoded.args[4];
+        // v2 ABI: addTransaction(_params) with the call, the user value and the fees in one struct
+        const params0 = decoded.args[0];
+        const txData = params0?.txCalldata ?? decoded.args[decoded.args.length - 1];
+        const userValue = BigInt(params0?.userValue ?? 0);
+        const paid = (p.value ? BigInt(p.value) : 0n) - userValue;
+        const feesOk = Boolean(params0?.feesDistribution) && paid > 0n;
+        if (!feesOk) throw Object.assign(new Error(paid > 0n ? "FeesDistributionMissing" : "FeeValueMustBeNonZero"), { code: -32000 });
         const [inner] = fromRlp(typeof txData === "string" ? txData : toHex(txData), "bytes");
         const call = calldata.decode(inner);
         const hash = "0x" + createHash("sha256").update(randomBytes(16)).digest("hex");
         const tx = {
           hash,
           from: p.from,
-          fn: call.get("method"),
+          fn: call.get("method") ?? call.get(""),
           args: toPlain(call.get("args") ?? []),
-          value: p.value ? BigInt(p.value) : 0n,
+          value: userValue,
+          feePaid: paid,
           created: nowSeconds(),
           status: "PENDING",
         };
@@ -150,9 +157,50 @@ export async function startMock(opts = {}) {
         void process(tx);
         return hash;
       }
+      case "eth_getTransactionReceipt": {
+        const tx = txs.get(params[0]);
+        return tx
+          ? { transactionHash: tx.hash, status: "0x1", blockNumber: "0x10", blockHash: "0x" + "11".repeat(32), transactionIndex: "0x0", from: tx.from, to: null, gasUsed: "0x5208", cumulativeGasUsed: "0x5208", logs: [], logsBloom: "0x" + "00".repeat(256), type: "0x0" }
+          : null;
+      }
       case "eth_getTransactionByHash": {
         const tx = txs.get(params[0]);
         return tx ? studioTx(tx) : null;
+      }
+      // Studio v0.123 (Consensus v0.6): the fee policy and the fee estimate. The numbers are small and fixed; what matters is
+      // that the app asks for them, passes fees to every write and gets a refusal when it does not.
+      case "sim_getFeeConfig":
+        return { enabled: true, policy: { genPerTimeUnit: "1000000", storageUnitPrice: "1000", receiptGasPrice: "1000", timeUnitOverlayBps: "0" } };
+      case "sim_estimateTransactionFees": {
+        const p = params[0] ?? {};
+        let method = "";
+        try {
+          const [data] = fromRlp(p.data, "bytes");
+          const call = calldata.decode(data);
+          method = String(call.get("method") ?? call.get("") ?? "");
+        } catch {
+          /* an estimate for a call the mock cannot decode is still an estimate */
+        }
+        const sendsMoney = ["execute", "execute_many", "expire_request", "expire_many", "veto", "withdraw", "decide", "cancel_request", "audit"].includes(method);
+        return {
+          recommendedPreset: {
+            distribution: {
+              leaderTimeunitsAllocation: "100",
+              validatorTimeunitsAllocation: "50",
+              appealRounds: "0",
+              executionBudgetPerRound: "100000000000000000",
+              executionConsumed: "0",
+              totalMessageFees: "0",
+              rotations: ["0"],
+              maxPriceGenPerTimeUnit: "0",
+              storageFeeMaxGasPrice: "0",
+              receiptFeeMaxGasPrice: "0",
+            },
+            feeValue: "1000000000000000",
+            ...(sendsMoney ? { messageAllocations: [] } : {}),
+          },
+          feeAccounting: {},
+        };
       }
       case "wallet_switchEthereumChain":
       case "wallet_addEthereumChain":

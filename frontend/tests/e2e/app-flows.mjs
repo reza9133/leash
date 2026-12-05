@@ -3,7 +3,7 @@
 import { launch } from "./harness.mjs";
 import { startMock } from "./mock/chain.mjs";
 import { ACCOUNTS } from "./mock/accounts.mjs";
-import { check, failures, shot, step } from "./lib.mjs";
+import { check, failures, fillStable, shot, step } from "./lib.mjs";
 
 const mock = await startMock({ fast: true });
 const h = await launch({ mock });
@@ -26,10 +26,10 @@ try {
 
   await step("create a mandate", async () => {
     await h.goto("/app/new");
-    await page.getByTestId("m-name").fill("Research budget");
-    await page.getByTestId("m-policy").fill("Pay for cloud hosting and developer tooling for the research team. Nothing personal, no gambling.");
-    await page.getByTestId("m-dep").fill("3");
-    await page.getByTestId("m-guard").fill(ACCOUNTS.guardian.address);
+    await fillStable(page, "m-name", "Research budget");
+    await fillStable(page, "m-policy", "Pay for cloud hosting and developer tooling for the research team. Nothing personal, no gambling.");
+    await fillStable(page, "m-dep", "3");
+    await fillStable(page, "m-guard", ACCOUNTS.guardian.address);
     await shot(page, "create-form");
     await page.getByTestId("create-submit").click();
     await page.waitForURL(/mandates\/0/, { timeout: 90000 });
@@ -40,7 +40,7 @@ try {
 
   await step("validation", async () => {
     await h.goto("/app/new");
-    await page.getByTestId("m-name").fill("x");
+    await fillStable(page, "m-name", "x");
     await page.getByTestId("create-submit").click();
     await page.getByRole("alert").first().waitFor();
     check(true, "invalid input shows errors and sends nothing");
@@ -49,13 +49,13 @@ try {
 
   await step("grant a seat", async () => {
     await h.goto("/app/mandates/0?tab=seats");
-    await page.getByTestId("g-who").fill(ACCOUNTS.agent.address);
-    await page.getByTestId("g-budget").fill("2");
+    await fillStable(page, "g-who", ACCOUNTS.agent.address);
+    await fillStable(page, "g-budget", "2");
     await page.getByTestId("g-submit").click();
     await txDone(1);
     await page.getByTestId("seat-table").waitFor();
     check(true, "the seat appears in the table");
-    await page.getByTestId("p-who").fill(ACCOUNTS.payee.address);
+    await fillStable(page, "p-who", ACCOUNTS.payee.address);
     await page.getByTestId("p-add").click();
     await page.getByTestId("payee-list").waitFor({ timeout: 60000 });
     check(true, "a payee can be listed");
@@ -66,10 +66,10 @@ try {
     await connectAs(ACCOUNTS.agent);
     await h.goto("/app/mandates/0?tab=requests");
     await page.getByTestId("request-form").waitFor();
-    await page.getByTestId("rq-payee").fill(ACCOUNTS.payee.address);
-    await page.getByTestId("rq-amount").fill("0.5");
-    await page.getByTestId("rq-purpose").fill("Monthly cloud hosting invoice for the research cluster.");
-    await page.getByTestId("rq-evidence").fill("https://www.iana.org/domains/example");
+    await fillStable(page, "rq-payee", ACCOUNTS.payee.address);
+    await fillStable(page, "rq-amount", "0.5");
+    await fillStable(page, "rq-purpose", "Monthly cloud hosting invoice for the research cluster.");
+    await fillStable(page, "rq-evidence", "https://www.iana.org/domains/example");
     await shot(page, "mandate-request-form");
     await page.getByTestId("rq-submit").click();
     await page.getByTestId("request-table").waitFor({ timeout: 90000 });
@@ -88,7 +88,7 @@ try {
   await step("challenge and audit", async () => {
     await connectAs(ACCOUNTS.watcher);
     await h.goto("/app/requests/0");
-    await page.getByTestId("ch-reason").fill("The invoice page does not name the research cluster.");
+    await fillStable(page, "ch-reason", "The invoice page does not name the research cluster.");
     await page.getByTestId("ch-submit").click();
     await page.getByTestId("challenge-panel").waitFor({ timeout: 90000 });
     check(true, "a challenge with a bond is recorded");
@@ -99,7 +99,7 @@ try {
   });
 
   await step("pay after the delay", async () => {
-    await mock.warp(3600);
+    await h.warp(3600);
     await h.goto("/app/requests/0");
     await page.waitForTimeout(500);
     const exec = page.getByTestId("execute-submit");

@@ -32,7 +32,11 @@ export async function launch(opts = {}) {
   const mock = opts.mock ?? (await startMock({ fast: opts.fast ?? false }));
   const { server, port } = await serveDist();
   const browser = await chromium.launch({ args: GL_ARGS });
-  const context = await browser.newContext({ viewport: opts.viewport ?? { width: 1280, height: 860 }, reducedMotion: opts.motion ? "no-preference" : "reduce" });
+  const context = await browser.newContext({
+    viewport: opts.viewport ?? { width: 1280, height: 860 },
+    reducedMotion: opts.motion ? "no-preference" : "reduce",
+    ...(opts.recordVideo ? { recordVideo: opts.recordVideo } : {}),
+  });
   await context.exposeFunction("__mockRpc", (body) => mock.handleRpc(body));
   const wallets = {
     accounts: [(opts.account ?? ACCOUNTS.owner).address],
@@ -69,6 +73,12 @@ export async function launch(opts = {}) {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  // The browser's clock follows the warped chain clock (on the network the two agree), and survives a reload.
+  await context.addInitScript(() => {
+    const real = Date.now.bind(Date);
+    const offset = () => Number(sessionStorage.getItem("__clock_offset_ms") ?? 0);
+    Date.now = () => real() + offset();
+  });
   page.on("console", (m) => m.type() === "error" && !/Failed to load resource/.test(m.text()) && errors.push(m.text()));
   const base = `http://127.0.0.1:${port}/#`;
   return {
@@ -77,6 +87,11 @@ export async function launch(opts = {}) {
     context,
     errors,
     base,
+    /** Moves the contract's clock and the browser's clock forward together. */
+    warp: async (seconds) => {
+      mock.warp(seconds);
+      await page.evaluate((ms) => sessionStorage.setItem("__clock_offset_ms", String(Number(sessionStorage.getItem("__clock_offset_ms") ?? 0) + ms)), seconds * 1000);
+    },
     goto: async (route) => {
       await page.goto(base + route);
       await page.waitForLoadState("load");

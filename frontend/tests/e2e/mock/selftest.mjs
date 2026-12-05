@@ -25,7 +25,9 @@ const GEN = 10n ** 18n;
 
 async function send(a, fn, args, value = 0n) {
   const c = clientFor(a);
-  const hash = await c.writeContract({ address: process.env.LEASH_ADDRESS ?? "0x13Ad9bC5C0a1fcC19f5C410b6685EB6029893CB5", functionName: fn, args, ...(value ? { value } : {}) });
+  const est = await c.estimateTransactionFees({ executionBudgetPerRound: 100000000000000000n });
+  const fees = { distribution: est.distribution, feeValue: est.feeValue, ...(est.messageAllocations?.length ? { messageAllocations: est.messageAllocations } : {}) };
+  const hash = await c.writeContract({ address: process.env.LEASH_ADDRESS ?? "0x13Ad9bC5C0a1fcC19f5C410b6685EB6029893CB5", functionName: fn, args, fees, ...(value ? { value } : {}) });
   for (let i = 0; i < 200; i++) {
     const t = await reader.getTransaction({ hash });
     if (t.statusName === "ACCEPTED") return t;
@@ -45,6 +47,15 @@ try {
 
   const m = await view("get_mandate", [0]);
   expect(m.name === "Research budget" && m.balance === (3n * GEN).toString(), "mandate row has the deposit");
+
+  // Studio v0.123: a write without fees is refused at submission
+  let refused = "";
+  try {
+    await clientFor(ACCOUNTS.owner).writeContract({ address: "0x13Ad9bC5C0a1fcC19f5C410b6685EB6029893CB5", functionName: "set_paused", args: [0, false] });
+  } catch (e) {
+    refused = String(e?.shortMessage ?? e?.message ?? e);
+  }
+  expect(refused !== "", `a write without fees is refused (${refused.slice(0, 60)})`);
 
   const bad = await send(ACCOUNTS.stranger, "set_paused", [0, true]);
   const badLeader = bad.consensus_data.leader_receipt[0];
