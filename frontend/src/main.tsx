@@ -10,6 +10,7 @@ import "./styles/layout.css";
 import "./styles/pages.css";
 import "./styles/scene.css";
 import "./styles/docs.css";
+import "./styles/polish.css";
 import App from "./App";
 import { initTheme } from "./lib/theme";
 import { initWallet } from "./lib/wallet/wallet";
