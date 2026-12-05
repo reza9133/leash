@@ -1,0 +1,592 @@
+{
+  "ctor": {
+    "kwparams": {},
+    "params": []
+  },
+  "methods": {
+    "accept_ownership": {
+      "kwparams": {},
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    },
+    "add_payee": {
+      "kwparams": {},
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ],
+        [
+          "payee",
+          "string"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    },
+    "allowance_of": {
+      "kwparams": {},
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ],
+        [
+          "who",
+          "string"
+        ]
+      ],
+      "readonly": true,
+      "ret": "string"
+    },
+    "audit": {
+      "kwparams": {},
+      "params": [
+        [
+          "request_id",
+          "int"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    },
+    "cancel_request": {
+      "kwparams": {},
+      "params": [
+        [
+          "request_id",
+          "int"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    },
+    "challenge": {
+      "kwparams": {},
+      "params": [
+        [
+          "request_id",
+          "int"
+        ],
+        [
+          "reason",
+          "string"
+        ]
+      ],
+      "payable": true,
+      "readonly": false,
+      "ret": "null"
+    },
+    "create_mandate": {
+      "kwparams": {},
+      "params": [
+        [
+          "name",
+          "string"
+        ],
+        [
+          "policy",
+          "string"
+        ],
+        [
+          "per_payment_cap",
+          "int"
+        ],
+        [
+          "window_cap",
+          "int"
+        ],
+        [
+          "window_secs",
+          "int"
+        ],
+        [
+          "review_delay",
+          "int"
+        ],
+        [
+          "guardian",
+          "string"
+        ]
+      ],
+      "payable": true,
+      "readonly": false,
+      "ret": "int"
+    },
+    "decide": {
+      "kwparams": {},
+      "params": [
+        [
+          "request_id",
+          "int"
+        ],
+        [
+          "approve",
+          "bool"
+        ],
+        [
+          "note",
+          "string"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    },
+    "execute": {
+      "kwparams": {},
+      "params": [
+        [
+          "request_id",
+          "int"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    },
+    "execute_many": {
+      "kwparams": {},
+      "params": [
+        [
+          "request_ids",
+          [
+            {
+              "$rep": "int"
+            }
+          ]
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "int"
+    },
+    "expire_many": {
+      "kwparams": {},
+      "params": [
+        [
+          "request_ids",
+          [
+            {
+              "$rep": "int"
+            }
+          ]
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "int"
+    },
+    "expire_request": {
+      "kwparams": {},
+      "params": [
+        [
+          "request_id",
+          "int"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    },
+    "fund": {
+      "kwparams": {},
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ]
+      ],
+      "payable": true,
+      "readonly": false,
+      "ret": "null"
+    },
+    "get_mandate": {
+      "kwparams": {},
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ]
+      ],
+      "readonly": true,
+      "ret": "string"
+    },
+    "get_request": {
+      "kwparams": {},
+      "params": [
+        [
+          "request_id",
+          "int"
+        ]
+      ],
+      "readonly": true,
+      "ret": "string"
+    },
+    "grant_delegate": {
+      "kwparams": {},
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ],
+        [
+          "delegate",
+          "string"
+        ],
+        [
+          "budget",
+          "int"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    },
+    "info": {
+      "kwparams": {},
+      "params": [],
+      "readonly": true,
+      "ret": "string"
+    },
+    "list_mandates": {
+      "kwparams": {},
+      "params": [
+        [
+          "offset",
+          "int"
+        ],
+        [
+          "limit",
+          "int"
+        ]
+      ],
+      "readonly": true,
+      "ret": "string"
+    },
+    "list_requests": {
+      "kwparams": {},
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ],
+        [
+          "offset",
+          "int"
+        ],
+        [
+          "limit",
+          "int"
+        ]
+      ],
+      "readonly": true,
+      "ret": "string"
+    },
+    "mandates_of": {
+      "kwparams": {},
+      "params": [
+        [
+          "who",
+          "string"
+        ],
+        [
+          "offset",
+          "int"
+        ],
+        [
+          "limit",
+          "int"
+        ]
+      ],
+      "readonly": true,
+      "ret": "string"
+    },
+    "offer_ownership": {
+      "kwparams": {},
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ],
+        [
+          "to",
+          "string"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    },
+    "remove_payee": {
+      "kwparams": {},
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ],
+        [
+          "payee",
+          "string"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    },
+    "request_payment": {
+      "kwparams": {},
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ],
+        [
+          "payee",
+          "string"
+        ],
+        [
+          "amount",
+          "int"
+        ],
+        [
+          "purpose",
+          "string"
+        ],
+        [
+          "evidence_url",
+          "string"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "int"
+    },
+    "reset_seat": {
+      "kwparams": {},
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ],
+        [
+          "delegate",
+          "string"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    },
+    "review": {
+      "kwparams": {},
+      "params": [
+        [
+          "request_id",
+          "int"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    },
+    "revoke_delegate": {
+      "kwparams": {},
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ],
+        [
+          "delegate",
+          "string"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    },
+    "set_breaker": {
+      "kwparams": {},
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ],
+        [
+          "strike_limit",
+          "int"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    },
+    "set_guardian": {
+      "kwparams": {},
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ],
+        [
+          "guardian",
+          "string"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    },
+    "set_limits": {
+      "kwparams": {},
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ],
+        [
+          "per_payment_cap",
+          "int"
+        ],
+        [
+          "window_cap",
+          "int"
+        ],
+        [
+          "review_delay",
+          "int"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    },
+    "set_paused": {
+      "kwparams": {},
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ],
+        [
+          "paused",
+          "bool"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    },
+    "set_policy": {
+      "kwparams": {},
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ],
+        [
+          "policy",
+          "string"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    },
+    "set_rules": {
+      "kwparams": {},
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ],
+        [
+          "payee_mode",
+          "int"
+        ],
+        [
+          "need_evidence",
+          "bool"
+        ],
+        [
+          "auto_risk",
+          "int"
+        ],
+        [
+          "reject_risk",
+          "int"
+        ],
+        [
+          "escalation_window",
+          "int"
+        ],
+        [
+          "exec_grace",
+          "int"
+        ],
+        [
+          "expires_in",
+          "int"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    },
+    "solvency": {
+      "kwparams": {},
+      "params": [],
+      "readonly": true,
+      "ret": "string"
+    },
+    "stats": {
+      "kwparams": {},
+      "params": [],
+      "readonly": true,
+      "ret": "string"
+    },
+    "veto": {
+      "kwparams": {},
+      "params": [
+        [
+          "request_id",
+          "int"
+        ],
+        [
+          "note",
+          "string"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    },
+    "withdraw": {
+      "kwparams": {},
+      "params": [
+        [
+          "mandate_id",
+          "int"
+        ],
+        [
+          "amount",
+          "int"
+        ]
+      ],
+      "payable": false,
+      "readonly": false,
+      "ret": "null"
+    }
+  }
+}

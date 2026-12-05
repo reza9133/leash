@@ -13,13 +13,24 @@ export async function deploy(key = process.env.DEPLOY_KEY ?? process.env.OWNER_K
   const client = sdk.createClient({ chain: studionet, account });
   const code = new Uint8Array(readFileSync(new URL("../contracts/leash.py", import.meta.url)));
   console.log(`Deploying from ${account.address} ...`);
-  const hash = await client.deployContract({ code, args: [] });
+  // Studio v0.123 (Consensus v0.6) refuses a deploy without protocol fees: estimate them first. A legacy endpoint cannot
+  // estimate and takes none, so the estimate is optional.
+  let fees;
+  try {
+    const est = await client.estimateTransactionFees();
+    fees = { distribution: est.distribution, feeValue: est.feeValue };
+  } catch {
+    fees = undefined;
+  }
+  const hash = await client.deployContract({ code, args: [], ...(fees ? { fees } : {}) });
   const opts = { hash, retries: 200, interval: 3000 };
   const receipt =
     typeof client.waitForDecision === "function"
       ? await client.waitForDecision(opts)
       : await client.waitForTransactionReceipt({ ...opts, status: "ACCEPTED" });
   const out = outcome(receipt);
+  // A deploy that finished with an error (a rejected runner header, say) has no contract to find an address for.
+  if (out.known && !out.ok) throw new Error(`Deployment finished with an error: ${out.status}. ${String(out.detail ?? "").slice(0, 300)}`);
   if (!out.known) console.log(`note: the receipt has no readable result (${out.status}); continuing to look for the contract address.`);
   if (out.known && !out.ok) throw new Error(`Deployment was decided as ${out.status}`);
   const address = receipt?.txDataDecoded?.contractAddress ?? receipt?.data?.contract_address ?? receipt?.recipient ?? receipt?.to_address;

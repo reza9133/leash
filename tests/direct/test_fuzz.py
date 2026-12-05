@@ -10,6 +10,7 @@ import pytest
 
 from conftest import *
 
+HEIR = P.extra[10]  # never a seat, a guardian, a payee or a watcher in the walks
 SEEDS = int(os.environ.get("FUZZ_SEEDS", "12"))
 STEPS = int(os.environ.get("FUZZ_STEPS", "160"))
 
@@ -60,7 +61,16 @@ def audit_world(c, ledger, mod, previous):
                 key = mod._url_key(r["url"])
                 assert key not in open_keys, f"evidence shared by open requests {open_keys[key]} and {r['id']}"
                 open_keys[key] = r["id"]
+        assert (m["pending_owner"] == "") == (m["offer_until"] == 0), f"mandate {m['id']}: offer fields disagree"
+        assert m["owner"] != m["guardian"] and m["owner"] != m["pending_owner"]
+        for r in mine:
+            assert r["lapse"] in ("", "ended", "seat", "breaker", "policy", "time"), r["lapse"]
+            assert (r["lapse"] == "") or r["state"] in OPEN, f"request {r['id']}: closed but lapse {r['lapse']}"
         for d in m["delegates"]:
+            assert not d["tripped"] or d["strikes"] >= 1  # (a reset clears strikes but not the vetoes in the seat's history)
+            assert m["owner"] != d["who"] or not d["active"], "the owner holds a seat"
+            if m["strike_limit"] > 0 and d["strikes"] >= m["strike_limit"]:
+                assert d["tripped"], f"seat {d['who']} is over the strike limit but not suspended"
             theirs = [r for r in mine if r["delegate"] == d["who"]]
             held = sum(int(r["amount"]) for r in theirs if r["state"] in (APPROVED, CHALLENGED))
             spent = executed_by = sum(int(r["amount"]) for r in theirs if r["state"] == EXECUTED)
@@ -72,6 +82,9 @@ def audit_world(c, ledger, mod, previous):
         total_balance += int(m["balance"])
         total_paid += int(m["paid"])
     assert total_paid == int(s["volume"])
+    for who in (P.owner, HEIR):
+        listed = [x["id"] for x in json.loads(c.mandates_of(hx(who), 0, 50))]
+        assert len(listed) == len(set(listed)), "a mandate is listed twice"
     return state_now
 
 
@@ -102,6 +115,9 @@ def one_walk(direct_vm, direct_deploy, ledger, seed):
     log = []
     urls = [f"https://billing.example.org/invoices/{n}" for n in range(1, 9)]
 
+    def owner_of(mid):
+        return bytes.fromhex(mrow(c, mid)["owner"][2:])
+
     def tick():
         nonlocal clock
         clock += rng.choice([0, 1, 30, 70, 130, 130, 400, 400, 900, 4000] + ([86400, 3 * 86400 + 5] if rng.random() < 0.15 else []))
@@ -130,8 +146,8 @@ def one_walk(direct_vm, direct_deploy, ledger, seed):
         n_req = stats(c)["requests"]
         mid = rng.choice(mids)
         action = rng.choices(
-            ["ask", "review", "decide", "veto", "cancel", "execute", "expire", "challenge", "audit", "fund", "withdraw", "rules", "limits", "pause", "revoke", "grant", "payee", "policy", "newmandate"],
-            weights=[16, 14, 6, 3, 3, 14, 3, 8, 8, 3, 2, 1, 0, 1, 1, 2, 2, 1, 1],
+            ["ask", "review", "decide", "veto", "cancel", "execute", "expire", "challenge", "audit", "fund", "withdraw", "rules", "limits", "pause", "revoke", "grant", "payee", "policy", "newmandate", "execmany", "expmany", "breaker", "reset", "offer", "accept"],
+            weights=[16, 14, 6, 3, 3, 14, 3, 8, 8, 3, 2, 1, 0, 1, 1, 2, 2, 1, 1, 3, 2, 1, 1, 1, 1],
         )[0]
         wanted = {
             "review": (PENDING,), "decide": (ESCALATED,), "veto": (APPROVED, CHALLENGED), "cancel": (PENDING, ESCALATED, APPROVED), "execute": (APPROVED,),
@@ -194,6 +210,21 @@ def one_walk(direct_vm, direct_deploy, ledger, seed):
             (try_call(c.add_payee, mid, hx(who), who=P.owner) if rng.random() < 0.6 else try_call(c.remove_payee, mid, hx(who), who=P.owner))
         elif action == "policy":
             try_call(c.set_policy, mid, POLICY + f" Revision {step}.", who=P.owner)
+        elif action in ("execmany", "expmany"):
+            ids = [rng.randrange(n_req + 2) for _ in range(rng.choice([0, 1, 3, 3, 6, 12, 13]))] if n_req else [0]
+            ids += [i for i, st in previous.items() if st == (APPROVED if action == "execmany" else None)][:3]
+            try_call(c.execute_many if action == "execmany" else c.expire_many, ids, who=rng.choice(everyone))
+        elif action == "breaker":
+            try_call(c.set_breaker, mid, rng.choice([0, 1, 2, 3, 11]), who=owner_of(mid))
+        elif action == "reset":
+            try_call(c.reset_seat, mid, hx(rng.choice(agents + [P.stranger])), who=owner_of(mid))
+        elif action == "offer":
+            cur = owner_of(mid)
+            heir = HEIR if cur == P.owner else P.owner
+            try_call(c.offer_ownership, mid, rng.choice([hx(heir), hx(heir), "", hx(P.guardian), hx(rng.choice(agents))]), who=rng.choice([cur, cur, cur, P.stranger]))
+        elif action == "accept":
+            cur = owner_of(mid)
+            try_call(c.accept_ownership, mid, who=rng.choice([HEIR if cur == P.owner else P.owner, P.stranger]))
         elif action == "newmandate" and len(mids) < 3:
             boss = rng.choice([P.owner, P.stranger])
             mids.append(create(c, vm, boss, deposit=GEN // 5, per_payment=50 * MILLI, window_cap=200 * MILLI, guardian=""))

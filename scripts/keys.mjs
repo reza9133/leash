@@ -23,7 +23,7 @@ const lines = [
   "",
 ];
 writeFileSync(envUrl, lines.join("\n"));
-console.log("Wrote .env with three new accounts:");
+console.log("Wrote .env with three new accounts (every write pays a protocol fee, so each one gets a buffer of at least 1 GEN):");
 
 async function fund(address, wei) {
   // Studio's simulator can credit an account. The number is written by hand because JSON.stringify cannot carry a BigInt.
@@ -32,7 +32,7 @@ async function fund(address, wei) {
   const out = await res.json();
   if (out.error) throw new Error(out.error.message ?? JSON.stringify(out.error));
 }
-for (const [name, wei] of [["OWNER_KEY", "1000000000000000000"], ["AGENT_KEY", "100000000000000000"], ["WATCHER_KEY", "200000000000000000"]]) {
+for (const [name, wei] of [["OWNER_KEY", "3000000000000000000"], ["AGENT_KEY", "1000000000000000000"], ["WATCHER_KEY", "1000000000000000000"]]) {
   const address = sdk.createAccount(keys[name]).address;
   try {
     await fund(address, wei);

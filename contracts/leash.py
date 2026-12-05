@@ -1,6 +1,8 @@
-# { "Depends": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6" }
+# v0.4.0
+# { "Depends": "py-genlayer:kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0" }
 
-from genlayer import *
+import genlayer as gl
+from genlayer import Address, u8, u32, u64, u256
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -51,6 +53,10 @@ MAX_PAYEES = 24
 MAX_OPEN = 3  # open requests per delegate
 MAX_WINDOW_ENTRIES = 48  # payments inside one rolling window
 MAX_PAGE = 50
+VERSION = "0.4.0"  # the build; info() reports it so a deployment can be told apart from an older one
+MAX_BATCH = 12  # requests one keeper call (execute_many / expire_many) looks at
+OFFER_SECS = 7 * 86400  # how long an ownership offer stays open
+MAX_STRIKES = 10  # the highest strike limit an owner can set for the circuit breaker
 
 MIN_NAME, MAX_NAME = 3, 60
 MIN_POLICY, MAX_POLICY = 20, 1200
@@ -119,14 +125,14 @@ class _Wire:
         pass
 
 
-@allow_storage
+@gl.storage.allow
 @dataclass
 class Spend:
     at: u64
     amount: u256
 
 
-@allow_storage
+@gl.storage.allow
 @dataclass
 class Delegate:
     who: Address
@@ -139,19 +145,24 @@ class Delegate:
     executed: u32
     rejected: u32
     vetoed: u32
+    strikes: u32  # vetoes (by a human or by an audit) and injection attempts, counted for the circuit breaker
+    tripped: bool  # the breaker suspended the seat; only the owner can reset it
 
 
-@allow_storage
+@gl.storage.allow
 @dataclass
 class Mandate:
     owner: Address
     guardian: Address  # the zero address when there is none
+    pending_owner: Address  # who was offered the mandate (zero when no offer is open)
+    offer_until: u64  # the offer lapses at this time
     name: str
     policy: str
     policy_rev: u32
     created: u64
     expires_at: u64  # 0 = never
     paused: bool
+    strike_limit: u8  # 0 = the circuit breaker is off
     payee_mode: u8
     need_evidence: bool
     per_payment_cap: u256
@@ -171,12 +182,12 @@ class Mandate:
     forfeited: u256  # bonds of dismissed challenges
     win_ptr: u32  # first spend that can still be inside the rolling window
     win_sum: u256  # the sum of spends[win_ptr:]
-    delegates: DynArray[Delegate]
-    payees: DynArray[Address]
-    spends: DynArray[Spend]
+    delegates: gl.storage.DynArray[Delegate]
+    payees: gl.storage.DynArray[Address]
+    spends: gl.storage.DynArray[Spend]
 
 
-@allow_storage
+@gl.storage.allow
 @dataclass
 class Request:
     mandate: u32
@@ -416,7 +427,14 @@ def _fetch_text(url: str, limit: int) -> str:
 
 
 def _ask(prompt: str) -> dict:
-    res = gl.nondet.exec_prompt(prompt, response_format="json")
+    # Text mode and our own tolerant parser: a reply wrapped in a code fence still counts, and anything the node
+    # cannot turn into an answer (provider error, timeout, a reply that is not text) is one kind of error.
+    try:
+        res = gl.nondet.exec_prompt(prompt)
+    except gl.vm.UserError:
+        raise
+    except Exception:
+        raise gl.vm.UserError("[LLM_ERROR] the reviewer could not be reached")
     if isinstance(res, str):
         text = res.strip()
         if text.startswith("```"):
@@ -600,18 +618,19 @@ def _judge(
         mine = _assess(audit, name, policy, purpose, payee, amount, cap, evidence_url, claim, auto_risk, reject_risk)
         return _accepts(leaders_res.calldata, mine)
 
-    return gl.vm.run_nondet_unsafe(leader_fn, validator_fn)
+    return gl.vm.run_nondet(leader_fn, validator_fn)
 
 
 # ---- the contract ---------------------------------------------------------------------------------------------------
 
 
-class Leash(gl.Contract):
-    mandates: DynArray[Mandate]
-    requests: DynArray[Request]
-    joined: TreeMap[str, DynArray[u32]]  # address -> the mandates it owns, guards or has a seat in
-    queue: TreeMap[str, DynArray[u32]]  # mandate id -> its requests
-    used: TreeMap[str, u32]  # "mandate:evidence key" -> request id + 1 while that request holds the evidence
+class Leash(gl.contract.Contract):
+    mandates: gl.storage.DynArray[Mandate]
+    requests: gl.storage.DynArray[Request]
+    joined: gl.storage.TreeMap[str, gl.storage.DynArray[u32]]  # address -> the mandates it owns, guards or has a seat in
+    queue: gl.storage.TreeMap[str, gl.storage.DynArray[u32]]  # mandate id -> its requests
+    member: gl.storage.TreeMap[str, u8]  # "address:mandate id" -> 1 once `joined` lists it (O(log n) membership test)
+    used: gl.storage.TreeMap[str, u32]  # "mandate:evidence key" -> request id + 1 while that request holds the evidence
     deposited: u256  # every wei ever paid in
     paid: u256  # every wei ever paid out
     bonds: u256  # challenge bonds held right now
@@ -662,12 +681,15 @@ class Leash(gl.Contract):
             Mandate(
                 owner=owner,
                 guardian=keeper,
+                pending_owner=_zero(),
+                offer_until=u64(0),
                 name=name,
                 policy=policy,
                 policy_rev=u32(1),
                 created=u64(now),
                 expires_at=u64(0),
                 paused=False,
+                strike_limit=u8(0),
                 payee_mode=u8(PAYEE_ANY),
                 need_evidence=False,
                 per_payment_cap=u256(per_payment_cap),
@@ -735,12 +757,16 @@ class Leash(gl.Contract):
 
     @gl.public.write
     def set_policy(self, mandate_id: int, policy: str) -> None:
-        """Owner only. Replaces the written policy. Requests still waiting are reviewed against the new text."""
+        """Owner only. Replaces the written policy. Requests still waiting are reviewed against the new text, and an
+        approval the AI gave under the old text lapses (anyone can expire it, the agent can ask again). Sending the
+        text that is already in force changes nothing, so it cannot lapse approvals by accident."""
         m = self._mandate(mandate_id)
         self._owner_only(m)
         policy = _clean(policy)
         if len(policy) < MIN_POLICY or len(policy) > MAX_POLICY:
             raise gl.vm.UserError("The policy needs 20 to 1200 characters.")
+        if policy == str(m.policy):
+            return
         m.policy = policy
         m.policy_rev = u32(int(m.policy_rev) + 1)
 
@@ -766,6 +792,64 @@ class Leash(gl.Contract):
         m.guardian = keeper
         if keeper != _zero():
             self._join(keeper.as_hex, mandate_id)
+
+    @gl.public.write
+    def set_breaker(self, mandate_id: int, strike_limit: int) -> None:
+        """Owner only. The circuit breaker: once a seat has collected `strike_limit` strikes (a veto by a human or by
+        an audit, or an attempt to steer the reviewer) it is suspended at once, like a revoked seat, and everything
+        it had open can be expired by anyone. 0 switches the breaker off. Seats that already have that many strikes
+        are suspended by this call. Only the owner can lift a suspension (`reset_seat`)."""
+        m = self._mandate(mandate_id)
+        self._owner_only(m)
+        if strike_limit < 0 or strike_limit > MAX_STRIKES:
+            raise gl.vm.UserError("The strike limit is 0 (off) or 1 to 10.")
+        m.strike_limit = u8(strike_limit)
+        if strike_limit > 0:
+            for d in m.delegates:
+                if int(d.strikes) >= strike_limit:
+                    d.tripped = True
+
+    @gl.public.write
+    def reset_seat(self, mandate_id: int, delegate: str) -> None:
+        """Owner only. Clears the strikes of a seat and lifts a suspension by the circuit breaker."""
+        m = self._mandate(mandate_id)
+        self._owner_only(m)
+        d = self._delegate(m, _address(delegate))
+        if d is None:
+            raise gl.vm.UserError("That address holds no seat.")
+        d.strikes = u32(0)
+        d.tripped = False
+
+    @gl.public.write
+    def offer_ownership(self, mandate_id: int, to: str) -> None:
+        """Owner only. Offers the mandate to another account for 7 days (empty text withdraws an open offer).
+        Nothing changes until that account calls `accept_ownership`; the owner keeps every right until then."""
+        m = self._mandate(mandate_id)
+        self._owner_only(m)
+        if to.strip() == "":
+            m.pending_owner = _zero()
+            m.offer_until = u64(0)
+            return
+        heir = _address(to)
+        self._check_heir(m, heir)
+        m.pending_owner = heir
+        m.offer_until = u64(_now() + OFFER_SECS)
+
+    @gl.public.write
+    def accept_ownership(self, mandate_id: int) -> None:
+        """The account that was offered the mandate takes it over (owner rights, and the money the owner could
+        withdraw). Everything else stays as it was: seats, payees, requests, limits, the guardian."""
+        m = self._mandate(mandate_id)
+        who = gl.message.sender_address
+        if m.pending_owner == _zero() or who != m.pending_owner:
+            raise gl.vm.UserError("There is no ownership offer for you in this mandate.")
+        if _now() >= int(m.offer_until):
+            raise gl.vm.UserError("The ownership offer has lapsed.")
+        self._check_heir(m, who)  # a seat or the guardian role may have been given to it since the offer
+        m.owner = who
+        m.pending_owner = _zero()
+        m.offer_until = u64(0)
+        self._join(who.as_hex, mandate_id)
 
     @gl.public.write
     def set_paused(self, mandate_id: int, paused: bool) -> None:
@@ -822,6 +906,7 @@ class Leash(gl.Contract):
                 Delegate(
                     who=who, active=True, budget=u256(budget), spent=u256(0), held=u256(0), open_n=u32(0),
                     requested=u32(0), executed=u32(0), rejected=u32(0), vetoed=u32(0),
+                    strikes=u32(0), tripped=False,
                 )
             )
             self._join(who.as_hex, mandate_id)
@@ -875,6 +960,8 @@ class Leash(gl.Contract):
         d = self._delegate(m, who)
         if d is None or not bool(d.active):
             raise gl.vm.UserError("You do not hold an active seat in this mandate.")
+        if bool(d.tripped):
+            raise gl.vm.UserError("Your seat is suspended by the circuit breaker. The owner can reset it.")
         now = _now()
         self._must_be_live(m, now)
         if int(d.open_n) >= MAX_OPEN:
@@ -985,6 +1072,8 @@ class Leash(gl.Contract):
             r.note = "The review asks a human to decide."
         else:
             self._finalize(r, m, d, REJECTED, "Rejected by the review: " + str(res["reason"]))
+            if "injection" in res["flags"]:
+                self._strike(m, d)  # the agent tried to steer its own reviewer
 
     @gl.public.write
     def decide(self, request_id: int, approve: bool, note: str) -> None:
@@ -1028,12 +1117,32 @@ class Leash(gl.Contract):
     def execute(self, request_id: int) -> None:
         """Anyone can pay an approved request once its waiting time is over. Every limit is checked again, because
         the owner may have tightened them since the approval."""
-        r = self._request(request_id)
+        self._pay(self._request(request_id))
+
+    @gl.public.write
+    def execute_many(self, request_ids: list[int]) -> int:
+        """Keeper call: pays every request of the list (at most 12) that can be paid right now and skips the rest.
+        Each request goes through exactly the checks of `execute`, so a batch can never do what single calls could
+        not; it only saves transactions. Returns how many were paid and refuses when none could be."""
+        done = 0
+        for rid in self._batch(request_ids):
+            try:
+                self._pay(self._request(rid))
+            except gl.vm.UserError:
+                continue  # every check of _pay runs before its first write, so a skipped request changed nothing
+            done += 1
+        if done == 0:
+            raise gl.vm.UserError("Nothing in this list can be paid right now.")
+        return done
+
+    def _pay(self, r: Request) -> None:
         if int(r.state) != APPROVED:
             raise gl.vm.UserError("The request is not approved.")
         m = self._mandate(int(r.mandate))
         d = self._delegate(m, r.delegate)
         now = _now()
+        if self._lapse(r, m, d, now) == "policy":
+            raise gl.vm.UserError("The policy changed after the AI approved this request. Anyone can expire it, and the agent can ask again.")
         if now < int(r.ready_at):
             raise gl.vm.UserError("The approval is still in its waiting time.")
         if now >= int(r.ready_at) + int(m.exec_grace):
@@ -1041,6 +1150,8 @@ class Leash(gl.Contract):
         self._must_be_live(m, now)
         if d is None or not bool(d.active):
             raise gl.vm.UserError("The seat has been revoked.")
+        if bool(d.tripped):
+            raise gl.vm.UserError("The seat is suspended by the circuit breaker.")
         amount = int(r.amount)
         if amount > int(m.per_payment_cap):
             raise gl.vm.UserError("The payment is above the current per-payment limit.")
@@ -1069,17 +1180,47 @@ class Leash(gl.Contract):
 
     @gl.public.write
     def expire_request(self, request_id: int) -> None:
-        """Anyone closes a request nobody acted on in time, or whose mandate or seat is gone. The reserved money is
-        released, and a challenger's bond goes back."""
-        r = self._request(request_id)
+        """Anyone closes a request nobody acted on in time, or whose mandate or seat is gone, or whose AI approval
+        was given under a policy text that has since been replaced. The reserved money is released, and a
+        challenger's bond goes back."""
+        self._expire(self._request(request_id))
+
+    @gl.public.write
+    def expire_many(self, request_ids: list[int]) -> int:
+        """Keeper call: closes every request of the list (at most 12) that has run out of road and skips the rest.
+        Returns how many were closed and refuses when none could be."""
+        done = 0
+        for rid in self._batch(request_ids):
+            try:
+                self._expire(self._request(rid))
+            except gl.vm.UserError:
+                continue
+            done += 1
+        if done == 0:
+            raise gl.vm.UserError("Nothing in this list has expired.")
+        return done
+
+    def _expire(self, r: Request) -> None:
         if int(r.state) not in OPEN_STATES:
             raise gl.vm.UserError("The request is already closed.")
         m = self._mandate(int(r.mandate))
         d = self._delegate(m, r.delegate)
-        if not self._stale(r, m, d, _now()):
+        why = self._lapse(r, m, d, _now())
+        if why == "":
             raise gl.vm.UserError("Nothing has expired.")
         self._unhold(r, m, d)
-        self._finalize(r, m, d, EXPIRED, "Nobody acted in time, or the mandate or seat ended.")
+        note = "The AI approved this under a policy text that was replaced since." if why == "policy" else "Nobody acted in time, or the mandate or seat ended."
+        self._finalize(r, m, d, EXPIRED, note)
+
+    def _batch(self, ids: list[int]) -> list:
+        if len(ids) == 0 or len(ids) > MAX_BATCH:
+            raise gl.vm.UserError("A batch holds 1 to 12 requests.")
+        seen = []
+        for x in ids:
+            x = int(x)
+            if x not in seen:
+                seen.append(x)
+        return seen
 
     # ---- the challenge ------------------------------------------------------
 
@@ -1097,6 +1238,8 @@ class Leash(gl.Contract):
         m = self._mandate(int(r.mandate))
         who = gl.message.sender_address
         now = _now()
+        if self._stale(r, m, self._delegate(m, r.delegate), now):
+            raise gl.vm.UserError("The approval is stale. Call expire_request to close it.")
         if now >= int(r.ready_at):
             raise gl.vm.UserError("The waiting time is over.")
         if who == r.delegate or self._role(m, who) != NO_ROLE:
@@ -1170,10 +1313,17 @@ class Leash(gl.Contract):
                 m.spends.append(Spend(at=u64(now), amount=u256(reward)))
                 if d is not None:
                     d.spent = u256(int(d.spent) + reward)
+        # Evidence pinning: the review stored the digest of the page it read. A different digest now means the page
+        # changed since the approval. That is shown to everybody, but it never decides anything (pages change for
+        # innocent reasons, and a rule on it would let watchers farm rewards).
+        pinned = ""
+        if str(r.review):
+            pinned = str(json.loads(str(r.review)).get("hash", ""))
+        drift = pinned != "" and str(res["hash"]) != "" and pinned != str(res["hash"])
         r.audit = json.dumps(
             {
                 "at": now, "verdict": res["verdict"], "risk": res["risk"], "flags": res["flags"],
-                "reason": res["reason"], "hash": res["hash"], "upheld": upheld, "reward": reward,
+                "reason": res["reason"], "hash": res["hash"], "upheld": upheld, "reward": reward, "drift": drift,
             }
         )
         if upheld:
@@ -1195,6 +1345,24 @@ class Leash(gl.Contract):
             r.note = "The challenge was dismissed by the audit."
 
     # ---- views --------------------------------------------------------------
+
+    @gl.public.view
+    def info(self) -> str:
+        """What this deployment is: the build and the limits it enforces (so a client can tell an old deployment
+        from a current one without reading the source)."""
+        return json.dumps(
+            {
+                "name": "Leash",
+                "version": VERSION,
+                "genvm": "v0.4",
+                "features": ["policy_binding", "ownership_transfer", "keeper_batches", "circuit_breaker", "evidence_drift"],
+                "limits": {
+                    "min_payment": str(MIN_PAYMENT), "max_delegates": MAX_DELEGATES, "max_payees": MAX_PAYEES,
+                    "max_open": MAX_OPEN, "max_window_entries": MAX_WINDOW_ENTRIES, "max_batch": MAX_BATCH,
+                    "offer_secs": OFFER_SECS, "max_page": MAX_PAGE, "max_strikes": MAX_STRIKES,
+                },
+            }
+        )
 
     @gl.public.view
     def stats(self) -> str:
@@ -1287,13 +1455,15 @@ class Leash(gl.Contract):
         free = int(m.balance) - int(m.reserved)
         _, total, live = self._window(m, now)
         window_left = max(0, int(m.window_cap) - total) if live < MAX_WINDOW_ENTRIES else 0
-        seat = self._seat_left(d) if d is not None and bool(d.active) else 0
-        open_slots = max(0, MAX_OPEN - int(d.open_n)) if d is not None and bool(d.active) else 0
+        working = d is not None and bool(d.active) and not bool(d.tripped)
+        seat = self._seat_left(d) if working else 0
+        open_slots = max(0, MAX_OPEN - int(d.open_n)) if working else 0
         usable = (not bool(m.paused)) and not self._ended(m, now)
         top = min(int(m.per_payment_cap), seat, free) if usable and open_slots > 0 else 0
         return json.dumps(
             {
-                "seat": d is not None and bool(d.active),
+                "seat": working,
+                "suspended": d is not None and bool(d.tripped),
                 "usable": usable,
                 "per_payment": str(int(m.per_payment_cap)),
                 "seat_left": str(seat),
@@ -1338,6 +1508,17 @@ class Leash(gl.Contract):
             raise gl.vm.UserError("That address cannot be the guardian.")
         return keeper
 
+    def _check_heir(self, m: Mandate, who: Address) -> None:
+        if who == _zero() or who == gl.message.contract_address:
+            raise gl.vm.UserError("That address cannot own a mandate.")
+        if who == m.owner:
+            raise gl.vm.UserError("That address already owns the mandate.")
+        if m.guardian != _zero() and who == m.guardian:
+            raise gl.vm.UserError("The guardian cannot also be the owner.")
+        seat = self._delegate(m, who)
+        if seat is not None and bool(seat.active):
+            raise gl.vm.UserError("A seat holder cannot also be the owner.")
+
     def _check_limits(self, per_payment_cap: int, window_cap: int, review_delay: int) -> None:
         if per_payment_cap < MIN_PAYMENT or per_payment_cap > MAX_AMOUNT:
             raise gl.vm.UserError("The per-payment limit is out of range.")
@@ -1359,11 +1540,11 @@ class Leash(gl.Contract):
         return -1
 
     def _join(self, key: str, mandate_id: int) -> None:
-        ids = self.joined.get_or_insert_default(key)
-        for x in ids:
-            if int(x) == mandate_id:
-                return
-        ids.append(u32(mandate_id))
+        mark = f"{key}:{mandate_id}"
+        if int(self.member.get(mark, 0)) != 0:
+            return
+        self.member[mark] = u8(1)
+        self.joined.get_or_insert_default(key).append(u32(mandate_id))
 
     def _ended(self, m: Mandate, now: int) -> bool:
         return int(m.expires_at) != 0 and now >= int(m.expires_at)
@@ -1396,16 +1577,38 @@ class Leash(gl.Contract):
             ptr += 1
         return ptr, total, n - ptr
 
-    def _stale(self, r: Request, m: Mandate, d, now: int) -> bool:
-        """Has an open request run out of road? (time passed, or the mandate or the seat is gone)"""
+    def _lapse(self, r: Request, m: Mandate, d, now: int) -> str:
+        """Why an open request has run out of road, or "" while it is still alive.
+
+        "ended" the mandate expired, "seat" the seat was revoked, "breaker" the circuit breaker suspended the seat, "policy" the AI approved it under a policy text
+        that has since been replaced (an approval does not outlive the rules it was given under; a human approval
+        does, because a human can read the new text), "time" nobody acted before the deadline."""
         state = int(r.state)
         if state not in OPEN_STATES:
-            return False
-        if self._ended(m, now) or d is None or not bool(d.active):
-            return True
+            return ""
+        if self._ended(m, now):
+            return "ended"
+        if d is None or not bool(d.active):
+            return "seat"
+        if bool(d.tripped):
+            return "breaker"
+        if state in (APPROVED, CHALLENGED) and int(r.decided_by) == BY_AI and int(r.policy_rev) != int(m.policy_rev):
+            return "policy"
         if state in (PENDING, ESCALATED):
-            return now >= int(r.decide_by)
-        return now >= int(r.ready_at) + int(m.exec_grace)
+            return "time" if now >= int(r.decide_by) else ""
+        return "time" if now >= int(r.ready_at) + int(m.exec_grace) else ""
+
+    def _stale(self, r: Request, m: Mandate, d, now: int) -> bool:
+        """Has an open request run out of road? (see _lapse)"""
+        return self._lapse(r, m, d, now) != ""
+
+    def _strike(self, m: Mandate, d) -> None:
+        """Count one strike against a seat and trip the circuit breaker when the owner's limit is reached."""
+        if d is None:
+            return
+        d.strikes = u32(int(d.strikes) + 1)
+        if int(m.strike_limit) > 0 and int(d.strikes) >= int(m.strike_limit):
+            d.tripped = True
 
     def _approve(self, r: Request, m: Mandate, d: Delegate, by: int, ready_at: int, note: str) -> None:
         amount = int(r.amount)
@@ -1445,6 +1648,7 @@ class Leash(gl.Contract):
                 d.rejected = u32(int(d.rejected) + 1)
             elif state == VETOED:
                 d.vetoed = u32(int(d.vetoed) + 1)
+                self._strike(m, d)
         if state == REJECTED:
             self.n_rejected = u32(int(self.n_rejected) + 1)
         elif state == VETOED:
@@ -1466,6 +1670,8 @@ class Leash(gl.Contract):
             "executed": int(d.executed),
             "rejected": int(d.rejected),
             "vetoed": int(d.vetoed),
+            "strikes": int(d.strikes),
+            "tripped": bool(d.tripped),
         }
 
     def _mandate_row(self, i: int) -> dict:
@@ -1477,12 +1683,15 @@ class Leash(gl.Contract):
             "id": i,
             "owner": m.owner.as_hex,
             "guardian": "" if m.guardian == _zero() else m.guardian.as_hex,
+            "pending_owner": "" if m.pending_owner == _zero() else m.pending_owner.as_hex,
+            "offer_until": int(m.offer_until) if m.pending_owner != _zero() else 0,
             "name": str(m.name),
             "policy": str(m.policy),
             "policy_rev": int(m.policy_rev),
             "created": int(m.created),
             "expires_at": int(m.expires_at),
             "paused": bool(m.paused),
+            "strike_limit": int(m.strike_limit),
             "ended": self._ended(m, now),
             "payee_mode": int(m.payee_mode),
             "need_evidence": bool(m.need_evidence),
@@ -1512,6 +1721,8 @@ class Leash(gl.Contract):
     def _request_row(self, i: int) -> dict:
         r = self.requests[i]
         review, audit = str(r.review), str(r.audit)
+        m = self.mandates[int(r.mandate)]
+        lapse = self._lapse(r, m, self._delegate(m, r.delegate), _now())
         return {
             "id": i,
             "mandate": int(r.mandate),
@@ -1530,6 +1741,7 @@ class Leash(gl.Contract):
             "tries": int(r.tries),
             "risk": int(r.risk),
             "policy_rev": int(r.policy_rev),
+            "lapse": lapse,
             "review": json.loads(review) if review else None,
             "audit": json.loads(audit) if audit else None,
             "challenged": bool(r.challenged),

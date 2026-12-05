@@ -305,6 +305,6 @@ def test_the_closure_survives_a_round_trip(c, vm):
     again = cloudpickle.loads(cloudpickle.dumps(leader_fn))
     assert again() == stored
     clone = cloudpickle.loads(cloudpickle.dumps(validator_fn))
-    import genlayer.gl.vm as gl_vm
+    import genlayer.vm as gl_vm
 
     assert clone(gl_vm.Return(calldata=stored)) is True

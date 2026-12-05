@@ -4,6 +4,7 @@ node_modules/
 __pycache__/
 .pytest_cache/
 *.pyc
-reports/*
-!reports/.gitkeep
+reports/rehearsal/
 .rehearsal-tmp/
+artifacts/
+!rehearsal/stub/node_modules/

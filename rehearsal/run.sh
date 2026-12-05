@@ -20,4 +20,8 @@ export AGENT_KEY=0x$(printf '2%.0s' $(seq 1 64))
 export LEASH_ADDRESS=0x$(printf 'ab%.0s' $(seq 1 20))
 export REPORT_DIR="$here/reports/rehearsal"
 cd "$work"
-node scripts/e2e.mjs "$@"
+# REHEARSAL_SPEED: how many times faster than real time the waits run (default 30; 1 = real time)
+export REHEARSAL=1
+export REHEARSAL_SPEED="${REHEARSAL_SPEED:-30}"
+export GENVM_VERSION="${GENVM_VERSION:-v0.6.0-rc16}"
+node --import "$here/rehearsal/fastclock.mjs" scripts/e2e.mjs "$@"

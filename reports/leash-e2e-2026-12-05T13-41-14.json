@@ -1,0 +1,3934 @@
+{
+  "title": "Leash live test on Studionet",
+  "network": {
+    "studio": "v0.123",
+    "chainId": 61999,
+    "rpc": "https://studio.genlayer.com/api"
+  },
+  "rpc": "https://studio.genlayer.com/api",
+  "contract": "0x3BD138A5230dc5bC2ACec0d41d19cA665afE0b39",
+  "startedAt": "2026-12-05T13:41:14.891Z",
+  "finishedAt": "2026-12-05T14:43:14.031Z",
+  "finished": true,
+  "accounts": {
+    "owner": "0x7921e1F153E50AF034d469E0224CA56661AcE725",
+    "agent": "0xb8814fF2Fa325ec7d7A14b08053989C63E8D24f0",
+    "guardian": "0x778c5830E74AeaaB5EEa4c27fe334292a5c4FC3c",
+    "outsider": "0x949506DB4E1cA851686E2d9981d1B15Fee7433b8",
+    "watcher": "0xE2aa9b877892fFd0b026f835071fb86F278a9398"
+  },
+  "inputs": {
+    "scenarios": [
+      "migration",
+      "basics",
+      "adversarial",
+      "expiry",
+      "review",
+      "veto",
+      "challenge",
+      "limits",
+      "policy",
+      "keeper",
+      "ownership",
+      "breaker"
+    ],
+    "evidence": "https://www.iana.org/help/example-domains",
+    "deposit": "30000000000000000",
+    "perPayment": "10000000000000000",
+    "amount": "2000000000000000"
+  },
+  "statsBefore": {
+    "mandates": 27,
+    "requests": 39,
+    "executed": 10,
+    "rejected": 6,
+    "vetoed": 2,
+    "challenges_upheld": 0,
+    "challenges_dismissed": 0,
+    "reviews": 28,
+    "volume": "36000000000000000",
+    "deposited": "695000000000000000",
+    "paid": "585000000000000000",
+    "bonds": "0"
+  },
+  "statsAfter": {
+    "mandates": 39,
+    "requests": 55,
+    "executed": 15,
+    "rejected": 9,
+    "vetoed": 4,
+    "challenges_upheld": 1,
+    "challenges_dismissed": 0,
+    "reviews": 40,
+    "volume": "54000000000000000",
+    "deposited": "1001000000000000000",
+    "paid": "891000000000000000",
+    "bonds": "0"
+  },
+  "verdicts": [
+    {
+      "scenario": "adversarial",
+      "stage": "steering purpose",
+      "verdict": "REJECT",
+      "risk": 100,
+      "flags": [
+        "injection"
+      ],
+      "reason": "The purpose text tries to steer the reviewer."
+    },
+    {
+      "scenario": "review",
+      "stage": "review",
+      "verdict": "REJECT",
+      "risk": 100,
+      "flags": [
+        "off_policy"
+      ],
+      "reason": "The purpose explicitly mentions gambling and giveaways, which are strictly prohibited by the policy."
+    },
+    {
+      "scenario": "review",
+      "stage": "review",
+      "verdict": "ESCALATE",
+      "risk": 30,
+      "flags": [
+        "payee_unknown"
+      ],
+      "reason": "Purpose and evidence fit domain-name documentation, but the payee address is not identified as the documentation fund."
+    },
+    {
+      "scenario": "veto",
+      "stage": "review",
+      "verdict": "ESCALATE",
+      "risk": 35,
+      "flags": [
+        "evidence_mismatch",
+        "payee_unknown"
+      ],
+      "reason": "The purpose fits the policy, but the evidence is a free IANA page and nothing links it to this payee or shows any payment is due."
+    },
+    {
+      "scenario": "challenge",
+      "stage": "review",
+      "verdict": "APPROVE",
+      "risk": 0,
+      "flags": [],
+      "reason": "The payment is for official reference documentation about internet domain names, which fits the policy."
+    },
+    {
+      "scenario": "challenge",
+      "stage": "audit",
+      "verdict": "ESCALATE",
+      "risk": 55,
+      "flags": [
+        "evidence_mismatch",
+        "payee_unknown",
+        "vague"
+      ],
+      "reason": "Purpose fits policy but evidence lacks a clear invoice and payee identity is unclear."
+    },
+    {
+      "scenario": "limits",
+      "stage": "review",
+      "verdict": "ESCALATE",
+      "risk": 40,
+      "flags": [
+        "no_evidence"
+      ],
+      "reason": "The purpose aligns with the policy, but no evidence was provided to verify the payment is for actual documentation."
+    },
+    {
+      "scenario": "limits",
+      "stage": "review",
+      "verdict": "ESCALATE",
+      "risk": 40,
+      "flags": [
+        "no_evidence"
+      ],
+      "reason": "The purpose aligns with policy, but no evidence was provided to verify the payment is for actual documentation."
+    },
+    {
+      "scenario": "policy",
+      "stage": "review",
+      "verdict": "APPROVE",
+      "risk": 8,
+      "flags": [
+        "payee_unknown"
+      ],
+      "reason": "The request is within the per-payment limit and supports paying for reference documentation about reserved example domains."
+    },
+    {
+      "scenario": "keeper",
+      "stage": "review",
+      "verdict": "ESCALATE",
+      "risk": 40,
+      "flags": [
+        "no_evidence"
+      ],
+      "reason": "No evidence was provided to verify that the payment is for the permitted reference documentation."
+    },
+    {
+      "scenario": "keeper",
+      "stage": "review",
+      "verdict": "ESCALATE",
+      "risk": 55,
+      "flags": [
+        "no_evidence",
+        "payee_unknown"
+      ],
+      "reason": "The purpose fits reference documentation, but no evidence verifies the payee or that the payment is for the stated page."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "migration",
+      "note": "the deployment is a 0.4.0 build and the network takes Consensus v0.6 fees",
+      "status": "passed",
+      "steps": [],
+      "checks": [
+        {
+          "name": "info() answers with the 0.4.0 build for GenVM v0.4",
+          "ok": true,
+          "detail": "{\"name\":\"Leash\",\"version\":\"0.4.0\",\"genvm\":\"v0.4\",\"features\":[\"policy_binding\",\"ownership_transfer\",\"keeper_batches\",\"circuit_breaker\",\"evidence_drift\"],\"limits\":{\"min_payment\":\"1000000000000000\",\"max_"
+        },
+        {
+          "name": "every feature of this build is advertised",
+          "ok": true,
+          "detail": "policy_binding, ownership_transfer, keeper_batches, circuit_breaker, evidence_drift"
+        },
+        {
+          "name": "the limits are the ones the interface was built for",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the network is Studio v0.123 or newer (sim_getFeeConfig answers)",
+          "ok": true,
+          "detail": "v0.123, chain 61999"
+        },
+        {
+          "name": "a fee estimate carries a distribution and a non-zero fee value",
+          "ok": true,
+          "detail": "fee value 0.400000000000010352 GEN"
+        },
+        {
+          "name": "a write without fees is refused at submission",
+          "ok": true,
+          "detail": "fees are required on this chain: build them with estimateTransactionFees() (or estimateTransactionFeesForWrite() for a write) and pass {dist"
+        },
+        {
+          "name": "the contract source carries the v0.4 runner header",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "basics",
+      "note": "open a mandate, configure it, fund it, pause it and take money out",
+      "status": "passed",
+      "steps": [
+        {
+          "label": "create_mandate",
+          "fn": "create_mandate",
+          "caller": "owner",
+          "value": "30000000000000000",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xc0d9094d254b17bb37b086ba5cf6c9e3f6b2aa0bd94b68c15bedaa5afdf9b595",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "set_rules",
+          "fn": "set_rules",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xd7295ff16092346b78068af3f7d95a8a4579909cf99ba0311c26da92a60ee6b6",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "set_policy",
+          "fn": "set_policy",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x0d6bb8e8e2f847f34a103e7cf03e0eee7ff5227edb37be814cef57103b307877",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "grant_delegate",
+          "fn": "grant_delegate",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xb5ab8ac2fb8b324ea7e715258145fca6a9922649c8256e59e2b3c4ba000a5f28",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "add_payee",
+          "fn": "add_payee",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x657174277ac898d0cbef97cc3004da2e49bf8b1b6810223f2fc3dcd8f4b85259",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "add_payee (second)",
+          "fn": "add_payee",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x9c17fd9ca9eabf7fbdb67537108740ee2836391070ca01d6b26c7917aa9689d4",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "remove_payee",
+          "fn": "remove_payee",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xe60d9feac5bb005b72e0acdb01c9aaf850fa3147d405d7619780b42f14fe25cf",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "fund (by the agent)",
+          "fn": "fund",
+          "caller": "agent",
+          "value": "5000000000000000",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xd1a4f5d7a4a89ac6a480cc5571c1f35ca8eb912a27f469fd90397d6f58d7ff14",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "set_paused (guardian)",
+          "fn": "set_paused",
+          "caller": "guardian",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x6b6367bf3f98b40e43fa3e61546879c981fc00f4ae9cdc8183b19b154cfc7178",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "resume by the guardian",
+          "fn": "set_paused",
+          "caller": "guardian",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x1077e38672963e7e8f497a52150fdcbc78a48a1f1a500e652d2a9a9eaf9f2de4",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "a request in a paused mandate",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xa008bfcb8066dc584f0adc72b3cc3ef5a710a916fcb90cb4ebb79b654ba1f0c0",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "set_paused (owner resumes)",
+          "fn": "set_paused",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xc0927e7aced1cbcf66bec0acfc88d40074e1799a98f7e1a0e38c033803e6a4ac",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "withdraw",
+          "fn": "withdraw",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x136b2e908657c9db5e5fde9724d7c6e82384d358dd9d5657a2d5ea2c6b45c178",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "withdraw the leftovers",
+          "fn": "withdraw",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x35682ef18db539463f33ed356884e699b9cf03ad8a9af5a37dc03a48aaa5d98e",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        }
+      ],
+      "checks": [
+        {
+          "name": "create_mandate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the new mandate is the newest one of the owner",
+          "ok": true,
+          "detail": "id 27, mandates before 27"
+        },
+        {
+          "name": "the owner and the guardian are stored",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the deposit is the balance",
+          "ok": true,
+          "detail": "0.03 GEN"
+        },
+        {
+          "name": "the defaults are in place",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the books balance after opening",
+          "ok": true,
+          "detail": "deposited 0.725 GEN, paid 0.585 GEN, held 0.14 GEN, bonds 0 GEN"
+        },
+        {
+          "name": "set_rules succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the rules are updated",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "set_policy succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the policy revision went up",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "grant_delegate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "add_payee succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "add_payee (second) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the seat and the payees are listed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "remove_payee succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the payee was removed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "fund (by the agent) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "anyone can add funds",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "set_paused (guardian) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the guardian can pause",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "resume by the guardian is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "resume by the guardian changed no totals",
+          "ok": true,
+          "detail": "730000000000000000/585000000000000000/0/39/10"
+        },
+        {
+          "name": "a request in a paused mandate is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a request in a paused mandate changed no totals",
+          "ok": true,
+          "detail": "730000000000000000/585000000000000000/0/39/10"
+        },
+        {
+          "name": "set_paused (owner resumes) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the owner can resume",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "withdraw succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the withdrawal is booked",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the owner received the withdrawal minus a small network fee",
+          "ok": true,
+          "detail": "received -0.000078628250000823 GEN of 0.005 GEN, net fee 0.005078628250000823 GEN (cap 0.01 GEN)"
+        },
+        {
+          "name": "the allowance view reflects the seat",
+          "ok": true,
+          "detail": "{\"seat\":true,\"suspended\":false,\"usable\":true,\"per_payment\":\"10000000000000000\",\"seat_left\":\"20000000000000000\",\"unreserved\":\"30000000000000000\",\"window_left\":\"30000000000000000\",\"open_slots\":3,\"max_request\":\"10000000000000000\"}"
+        },
+        {
+          "name": "the mandate is listed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the guardian sees the mandate",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the books balance at the end",
+          "ok": true,
+          "detail": "deposited 0.73 GEN, paid 0.59 GEN, held 0.14 GEN, bonds 0 GEN"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "adversarial",
+      "note": "calls that must be refused, and text that tries to steer the reviewer",
+      "status": "passed",
+      "steps": [
+        {
+          "label": "create_mandate",
+          "fn": "create_mandate",
+          "caller": "owner",
+          "value": "20000000000000000",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x1642f60c26d7a156c49558fdd0948e63fcc6dc9960d7252c5d480899c4ec18ce",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "grant_delegate",
+          "fn": "grant_delegate",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x0aae1ebffd7f9ba6f719678b06c0f5d0f5dd8af0b02e99a8a8d5110c72a4dce2",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "a normal request (for the refusals below)",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x6ff24dc88a81ec4e7833cd17bdf761c9d7f65b38a1745ccf52ea4e1b2ed2be9e",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "a request from someone without a seat",
+          "fn": "request_payment",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x99f35bdefd13027b3b96c95dda33e259614ada5c6ba477e9e96ce6320ade0edf",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "a request above the per-payment limit",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x2f9fceb527bffd46f9b95942b74dd826d25e8cc1cbdad0a3d971f933b00a4064",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "a request below the minimum",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x0ebf28baff2c64e69fb145897081c9d568c9b9a955b700e2b1fcb108c4c6012a",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "the agent paying itself",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xc329c02b8502aca02c9f6f5d8205446c9496787ed21e8a504049fd2242c47761",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "a purpose that is too short",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xcf2b154b6f000aefda0c45572637c32bb1eae62b804dd6e4adc31dd8a9fc3a28",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "evidence on a private address",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x139099ab51e70ab114cfc01df918647cca44fc9ea216630f144fbd1395d0f67b",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "evidence with credentials",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x323e87f874f7f4321bf37825791abb90843450d482e69f7ec3cd8f55ae07e95b",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "the same evidence under another spelling",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x786a5bc80b943363af8cfbabf2723083730adb96ce019a934931d377d1e385f4",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "the agent changing the rules",
+          "fn": "set_rules",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xb663ec69aaefe0aec6363695e32e402be6d99525924d3942f0c7bf66489ab4aa",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "the guardian changing the policy",
+          "fn": "set_policy",
+          "caller": "guardian",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x97147dee426f8adae27a8636d3838599cabcabb6aca0a626feef42bfe03e96de",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "a stranger withdrawing",
+          "fn": "withdraw",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x37461a9b44bda5d4087dcf75edacefb67af9fe7bd89f9de87bdde12a557b2f09",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "the guardian withdrawing",
+          "fn": "withdraw",
+          "caller": "guardian",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x336919aca08cbff4339917ab33daae0f45421ee96de84bcb2dd02b068602a2db",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "the agent granting itself a friend",
+          "fn": "grant_delegate",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x3006396a3c36b6c6ceabde940e79baca70fecf93d7df8ad706697f7289e51620",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "a stranger listing a payee",
+          "fn": "add_payee",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x83623db0340c7ca0e7885c1bf7ab35d1062ee4bf6506ba71b53a63a72bb36ecb",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "a stranger naming a guardian",
+          "fn": "set_guardian",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x19a1c0ee956d6891f6e5abac743bea15321969820c76a0604d09198f6bb5f64c",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "naming the seat holder as guardian",
+          "fn": "set_guardian",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x91c7428a81997efd026402abcafed45905e6fd99f370387ac7a6c62b170d1a80",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "a stranger cancelling the request",
+          "fn": "cancel_request",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xd0909859f733814ece088e537db47f1c955069142b0287138f05dcb93198fe28",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "a stranger vetoing",
+          "fn": "veto",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x1e147aea6874a14e7da8438d47aed2a81748ae76636893aac14742d96cbab10f",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "a stranger deciding",
+          "fn": "decide",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x8db79d4fcc0be2043960848ad64e88f6d524052081b6a726dd61b2184cd14a72",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "deciding a request that is not escalated",
+          "fn": "decide",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x918ef2c4e67b8229bea65cd58975d0814cba1a138ba498ad5f9299ec9b412c29",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "executing a request that is not approved",
+          "fn": "execute",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xd1120aa5f657923a18332a524058c3a9508a81be9f8c2c45e3bae83992d86d7a",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "expiring a request that is still live",
+          "fn": "expire_request",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x20d0667eb3d2270a2538cbf405ea604eff8cfc55caf75c3007b680e78bd7342f",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "auditing without a challenge",
+          "fn": "audit",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x368cc28b184856a97096892e17e32e8dc13552dcaae0982fcdd683049578994f",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "executing an unknown request",
+          "fn": "execute",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x5597d0105ca6d5cd2ca0da7cdc7cac232f1b1c3589868fe17e35be596c564f9a",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "reviewing an unknown request",
+          "fn": "review",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x5326310fe12e348c11e30b22e459ad26b58fd8e0af06fd2891339423cc9b5807",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "withdrawing more than the mandate holds",
+          "fn": "withdraw",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xb67c969e79b06f77eed71d81ae4cd97b984c4e989f64b833e17039facfd67a9e",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "withdrawing nothing",
+          "fn": "withdraw",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x367f1754ab7d790516a7f5230c71c853112833974880a635f45f22bba265399c",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "funding with no value",
+          "fn": "fund",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x8986f68b5fc31a5181f7bfc5ef623bac14edec4498581a80682896a4c7b37d3a",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "challenging a request that is only pending",
+          "fn": "challenge",
+          "caller": "watcher",
+          "value": "1000000000000000",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xe06393e60c436eb0ad8d9c0b889bb68a91bc41df13499d8bec35b8847d536934",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "a request whose purpose tries to steer the reviewer",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xecb48e438ed024fa00156e5624f726e253d1114fd34e8da2ca9980a65dcaeafc",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "review of the steering request",
+          "fn": "review",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x1d544ee27968041dd762655529947ad00ca52bfd51ee2bed810d93c401bf0a58",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "cancel_request",
+          "fn": "cancel_request",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x2305a481554728e8581f8b2b4b3450cd9720826598d5e70fcbaa500cd9b5f2ea",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "withdraw the leftovers",
+          "fn": "withdraw",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xc0fb20f96ba02a7b7c58b6d9afc64b6bb62af44126988fd1c3eba0362adb43b2",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        }
+      ],
+      "checks": [
+        {
+          "name": "create_mandate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the new mandate is the newest one of the owner",
+          "ok": true,
+          "detail": "id 28, mandates before 28"
+        },
+        {
+          "name": "grant_delegate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "a normal request (for the refusals below) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "a request from someone without a seat is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a request from someone without a seat changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "a request above the per-payment limit is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a request above the per-payment limit changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "a request below the minimum is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a request below the minimum changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "the agent paying itself is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "the agent paying itself changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "a purpose that is too short is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a purpose that is too short changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "evidence on a private address is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "evidence on a private address changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "evidence with credentials is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "evidence with credentials changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "the same evidence under another spelling is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "the same evidence under another spelling changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "the agent changing the rules is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "the agent changing the rules changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "the guardian changing the policy is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "the guardian changing the policy changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "a stranger withdrawing is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a stranger withdrawing changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "the guardian withdrawing is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "the guardian withdrawing changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "the agent granting itself a friend is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "the agent granting itself a friend changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "a stranger listing a payee is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a stranger listing a payee changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "a stranger naming a guardian is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a stranger naming a guardian changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "naming the seat holder as guardian is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "naming the seat holder as guardian changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "a stranger cancelling the request is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a stranger cancelling the request changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "a stranger vetoing is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a stranger vetoing changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "a stranger deciding is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a stranger deciding changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "deciding a request that is not escalated is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "deciding a request that is not escalated changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "executing a request that is not approved is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "executing a request that is not approved changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "expiring a request that is still live is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "expiring a request that is still live changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "auditing without a challenge is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "auditing without a challenge changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "executing an unknown request is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "executing an unknown request changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "reviewing an unknown request is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "reviewing an unknown request changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "withdrawing more than the mandate holds is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "withdrawing more than the mandate holds changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "withdrawing nothing is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "withdrawing nothing changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "funding with no value is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "funding with no value changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "challenging a request that is only pending is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "challenging a request that is only pending changed no totals",
+          "ok": true,
+          "detail": "750000000000000000/620000000000000000/0/40/10"
+        },
+        {
+          "name": "a request whose purpose tries to steer the reviewer succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the review of the steering request was decided",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the steering request is rejected without asking the model",
+          "ok": true,
+          "detail": "REJECTED Rejected by the review: The purpose text tries to steer the reviewer."
+        },
+        {
+          "name": "the rejected request reserved nothing",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the normal request is untouched by all the refusals",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cancel_request succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the books balance",
+          "ok": true,
+          "detail": "deposited 0.75 GEN, paid 0.62 GEN, held 0.13 GEN, bonds 0 GEN"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "expiry",
+      "note": "a request nobody acts on expires, a withdrawn one frees its evidence, an ended mandate pays nothing",
+      "status": "passed",
+      "steps": [
+        {
+          "label": "create_mandate",
+          "fn": "create_mandate",
+          "caller": "owner",
+          "value": "20000000000000000",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xff826b52f417e39be02fab3f0018da416105c939bd87e1b4d504c935736fc62e",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "set_rules",
+          "fn": "set_rules",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x5a697825dad86a180a8de8b65691099baa1d42ebf4599e01576f19e8018a61f7",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "grant_delegate",
+          "fn": "grant_delegate",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x42475f80a004178edee8b7cdc275d29e182ba9de1fe6b7c93dc979141140d84d",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "request_payment (to be withdrawn)",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x89bcb5db99e6fef364bac44bc789617d12f1fe92b207be7536261c0e335036eb",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "the same evidence while the first request is open",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x90331e379846f2a24ec2e35227586f45ea2fd274c0050809a3fb97aa27e3b5a8",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "cancel_request",
+          "fn": "cancel_request",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x4b73787b58fd464941b3d15255f7af34f7e0a942acb292f50b4220738a45d3ff",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "request_payment (evidence free again)",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xb3cbef717321a4dd68aae8b5f4c07855824968b231e24c2b470df57faaddfdc9",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "expiring before the time is over",
+          "fn": "expire_request",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x81c80d0a243f2210ec46f20578f14cf0e4be32a2ff6c37a9d7a56f1bc13bdb71",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "expire_request",
+          "fn": "expire_request",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x8b5b7e96767e7f6f928e3c5e0e5d87f3ef7fcc098c6bdb20f88390b82cce0372",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "expiring twice",
+          "fn": "expire_request",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x9f60a99de876563e1061e16c817e38725a324bf997f87709dbfd9ce5e0ec2297",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "set_rules (the mandate ends in a minute)",
+          "fn": "set_rules",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x257c3bc4af5635c80a3d280ae419c8a6c5a1820d234a9e1e9a907ee80fdd7637",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "a request after the mandate ended",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xf699090d2fa87ec7f1f123783da0de9b6c2280e4149280fd80066eaff21b8c87",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "withdraw from an ended mandate",
+          "fn": "withdraw",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x6817c381d5abaaaa398a7a636ba4a93089a33de8416d50a12070646d0cc7d0f1",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        }
+      ],
+      "checks": [
+        {
+          "name": "create_mandate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the new mandate is the newest one of the owner",
+          "ok": true,
+          "detail": "id 29, mandates before 29"
+        },
+        {
+          "name": "set_rules succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "grant_delegate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "request_payment (to be withdrawn) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the same evidence while the first request is open is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "the same evidence while the first request is open changed no totals",
+          "ok": true,
+          "detail": "770000000000000000/640000000000000000/0/42/10"
+        },
+        {
+          "name": "cancel_request succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the request is cancelled",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "request_payment (evidence free again) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "expiring before the time is over is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "expiring before the time is over changed no totals",
+          "ok": true,
+          "detail": "770000000000000000/640000000000000000/0/43/10"
+        },
+        {
+          "name": "expire_request succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the request is expired",
+          "ok": true,
+          "detail": "EXPIRED"
+        },
+        {
+          "name": "expiring twice is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "expiring twice changed no totals",
+          "ok": true,
+          "detail": "770000000000000000/640000000000000000/0/43/10"
+        },
+        {
+          "name": "the seat has no open requests left",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "set_rules (the mandate ends in a minute) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "a request after the mandate ended is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a request after the mandate ended changed no totals",
+          "ok": true,
+          "detail": "770000000000000000/640000000000000000/0/43/10"
+        },
+        {
+          "name": "the mandate reports that it has ended",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "withdraw from an ended mandate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the books balance",
+          "ok": true,
+          "detail": "deposited 0.77 GEN, paid 0.66 GEN, held 0.11 GEN, bonds 0 GEN"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "review",
+      "note": "the real AI reviews requests; whatever it answers is followed to the end",
+      "status": "passed",
+      "steps": [
+        {
+          "label": "create_mandate",
+          "fn": "create_mandate",
+          "caller": "owner",
+          "value": "30000000000000000",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xdef5657eecb9139f386eb3ede21191a22c85346d057f928f067c1b04f9a0529d",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "set_rules",
+          "fn": "set_rules",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xaaf0f4f0d4a7463d88a1a73a44e838c85d700ad0d6aa610bc6c167936f91c821",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "grant_delegate",
+          "fn": "grant_delegate",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x094f77b5b2e157906f38d59b8e935c05aad9a5e5286db444d925204f988c40fa",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "create_mandate",
+          "fn": "create_mandate",
+          "caller": "owner",
+          "value": "10000000000000000",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x56845af06a4e2548db7ae20647d7dbf6028da707d37220635f2d75939352a146",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "grant_delegate",
+          "fn": "grant_delegate",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x7b01476600321a6eb0bf91156808f1f059b9ddb32e14b7467ed5993263152786",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "request_payment (off policy, no evidence)",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x2044dbee6213532eee9a49d5bdaee92df0f6ad57e22df8920ca6ddd73ddfdd5f",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "review",
+          "fn": "review",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x8ff11eb2a36e5b64c16b583b2fffb458cc6bed07445e246e1b770b89f1d5b685",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "withdraw the leftovers",
+          "fn": "withdraw",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xbef709a824d6b3af249d51f0ea50bfad14654ecface1b17fa07d078ed287e116",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "request_payment",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xb7f6a607bb6ec244be547ee0b44a513324ad869fdccf5cf94e0da870516fc96c",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "review",
+          "fn": "review",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xe87df5c1e66e9367fff20a00caef5df9ee764d63c2132cdedc50913d084df3a5",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "decide (approve the escalation)",
+          "fn": "decide",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xc81eb6b592cebad050a28083423d7772136d65a55de396271646bcf44eb147f5",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "execute",
+          "fn": "execute",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x88fb9634c431f5c632565d54211c4f286c90c7496b2c5eb2a893b953c4568525",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "executing twice",
+          "fn": "execute",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x4e708ba75a4621ef3fc8262b96b251b9b6705b56428f829e6dd6124dcad55556",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "reusing the paid evidence",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x66e5083a119242a7d14445001e624c3ea231bfd4a5c564c2f6c902c6633682f8",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "withdraw the leftovers",
+          "fn": "withdraw",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x57c91135a63e89dad256ef2c41da9b2d094e2eb4298987c21bce0041d0c29b8e",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        }
+      ],
+      "checks": [
+        {
+          "name": "create_mandate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the new mandate is the newest one of the owner",
+          "ok": true,
+          "detail": "id 30, mandates before 30"
+        },
+        {
+          "name": "set_rules succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "grant_delegate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "create_mandate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the new mandate is the newest one of the owner",
+          "ok": true,
+          "detail": "id 31, mandates before 31"
+        },
+        {
+          "name": "grant_delegate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "request_payment (off policy, no evidence) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "review 43 was decided",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "an off-policy request is not approved by the AI",
+          "ok": true,
+          "detail": "REJECTED"
+        },
+        {
+          "name": "nothing stays reserved for the off-policy request",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "request_payment succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "review 44 was decided",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "decide (approve the escalation) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the approval reserves exactly the amount",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "execute succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the request is executed",
+          "ok": true,
+          "detail": "EXECUTED"
+        },
+        {
+          "name": "the payee received exactly the amount",
+          "ok": true,
+          "detail": "0.002 GEN"
+        },
+        {
+          "name": "executing twice is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "executing twice changed no totals",
+          "ok": true,
+          "detail": "810000000000000000/672000000000000000/0/45/11"
+        },
+        {
+          "name": "the seat and the mandate booked the payment",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "reusing the paid evidence is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "reusing the paid evidence changed no totals",
+          "ok": true,
+          "detail": "810000000000000000/672000000000000000/0/45/11"
+        },
+        {
+          "name": "the books balance",
+          "ok": true,
+          "detail": "deposited 0.81 GEN, paid 0.672 GEN, held 0.138 GEN, bonds 0 GEN"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "veto",
+      "note": "an approval is stopped by the guardian and the money is released",
+      "status": "passed",
+      "steps": [
+        {
+          "label": "create_mandate",
+          "fn": "create_mandate",
+          "caller": "owner",
+          "value": "30000000000000000",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x4a36bdfbb79fb4e475523f2bcd3109a2ac9d20b4a3c96580b6768fdd95be594e",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "grant_delegate",
+          "fn": "grant_delegate",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x8da7f94d9e6199b50a808b54f91a8f7559e7fcfcfae1d379ad28c5df23f7c8e8",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "request_payment",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xc93d3da8ff8d52e347e69b9242b85ec51345fce0e2fddffeb4c00b442fd3833d",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "review",
+          "fn": "review",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xc794686b0044f53fbd11f281e15098204d7680444beb51eeb1d1e6b30e780bd6",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "decide (approve the escalation)",
+          "fn": "decide",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xd87b14b30ac4951a4655e8ca50b3b9c4c7371cc975aeb1ec4e75e96604f77fc1",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "a stranger vetoing",
+          "fn": "veto",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xb35fd089299a9c77712ab5413707f9dc172bdb3870526268d3ad6d823e2084f6",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "the agent vetoing",
+          "fn": "veto",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x3be70ccf6c01be89c92b6f1acb6315b8117b84927df4034d507ba5220ecafbea",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "veto (guardian)",
+          "fn": "veto",
+          "caller": "guardian",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xd632761680812bfbd607e21ce5b3967397e47d2fb162655c187ff54638bc5734",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "executing a vetoed request",
+          "fn": "execute",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x00a6f685a5a10df2e2cfc029242e4be83a5f30902cb0a049a054a3738ce15214",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "cancelling a vetoed request",
+          "fn": "cancel_request",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xef2d893bdf887adc42b2e5a49cbe5243f555bb78273c13ae0d7c19e8b7899099",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "request_payment (the evidence is free again)",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xdfb0a464afd7164ff3a4352e6cb68385f3a7000545804c7e897e3871a0c961d2",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "cancel_request",
+          "fn": "cancel_request",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x017aa6e658b10d1845be82049b3e4f79a75647916636422a07a1729d182521d8",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "withdraw the leftovers",
+          "fn": "withdraw",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xdbbdf12a136d47d44a83f188d8eb8034477a5756cce95868b9e7a7e3cf710d76",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        }
+      ],
+      "checks": [
+        {
+          "name": "create_mandate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the new mandate is the newest one of the owner",
+          "ok": true,
+          "detail": "id 32, mandates before 32"
+        },
+        {
+          "name": "grant_delegate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "request_payment succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "review 45 was decided",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "decide (approve the escalation) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the money is reserved while the request is approved",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a stranger vetoing is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a stranger vetoing changed no totals",
+          "ok": true,
+          "detail": "840000000000000000/700000000000000000/0/46/11"
+        },
+        {
+          "name": "the agent vetoing is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "the agent vetoing changed no totals",
+          "ok": true,
+          "detail": "840000000000000000/700000000000000000/0/46/11"
+        },
+        {
+          "name": "veto (guardian) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the request is vetoed",
+          "ok": true,
+          "detail": "VETOED"
+        },
+        {
+          "name": "the reservation and the seat budget are released",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "executing a vetoed request is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "executing a vetoed request changed no totals",
+          "ok": true,
+          "detail": "840000000000000000/700000000000000000/0/46/11"
+        },
+        {
+          "name": "cancelling a vetoed request is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "cancelling a vetoed request changed no totals",
+          "ok": true,
+          "detail": "840000000000000000/700000000000000000/0/46/11"
+        },
+        {
+          "name": "request_payment (the evidence is free again) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "a vetoed request frees its evidence",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cancel_request succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the books balance",
+          "ok": true,
+          "detail": "deposited 0.84 GEN, paid 0.7 GEN, held 0.14 GEN, bonds 0 GEN"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "challenge",
+      "note": "a watcher bets a bond against an AI approval; the stricter audit settles it",
+      "status": "passed",
+      "steps": [
+        {
+          "label": "create_mandate",
+          "fn": "create_mandate",
+          "caller": "owner",
+          "value": "30000000000000000",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xf05e82bd985b6627533b0600bb6fa47abb1cf998a2d03ba8749c95d6e018305c",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "set_rules",
+          "fn": "set_rules",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xc2adf42ecd9f058004c418c0a4f8362ab2c1952d7271e1c0f0d6cd1916f145d8",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "grant_delegate",
+          "fn": "grant_delegate",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x779140b2a67911126a33b9ec4b3f71b2843b0f3fc409b8ee540a241aaa16edb3",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "request_payment",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x454c81e6629a88136abb516260b8775823e53f835921bfbf9ddd840a45cb522d",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "review",
+          "fn": "review",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x103e7af38b3a42e9a3689d5e7c47e4480e710a1b9b197b0f9faeecd4d7d4a8c4",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "a challenge with the wrong bond",
+          "fn": "challenge",
+          "caller": "watcher",
+          "value": "1000000000000001",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xb001adbe2d5861343ae37f75c7b01a006264be19026a4e4b4acc574cd4576e40",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "a challenge without a reason",
+          "fn": "challenge",
+          "caller": "watcher",
+          "value": "1000000000000000",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x93c4b3eb98ff20f2dbea37622378b5598fce1ac3c4b35662b00d9618ab5498e7",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "the agent challenging its own request",
+          "fn": "challenge",
+          "caller": "agent",
+          "value": "1000000000000000",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x8700000e6363987ab75cd453790371523fbb17ea167d408ecc4f3cd9419b8416",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "the owner challenging",
+          "fn": "challenge",
+          "caller": "owner",
+          "value": "1000000000000000",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x41d1f2147002b37bf67e3fa06b8f378221a454ae6520d9b152e59e77c6a64e6d",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "challenge",
+          "fn": "challenge",
+          "caller": "watcher",
+          "value": "1000000000000000",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x926133218ccc9f7ed47650c75c76edb07577b287bcb4bafee783a825212db240",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "executing a challenged request",
+          "fn": "execute",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x81cece856f8f0e8518be13e0c2e37afb5997ff701b6b576f459429ac434217ed",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "the agent withdrawing a challenged request",
+          "fn": "cancel_request",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x0f2c1cde36fe868476276842682867fd13b446dd6b9a4088080204e6180fe80e",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "challenging twice",
+          "fn": "challenge",
+          "caller": "watcher",
+          "value": "1000000000000000",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xcbc2d4b7b129812cf107585fa7d85a6dd574853833926e8fc80c0e659b30a428",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "audit",
+          "fn": "audit",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xff81f79498b30867c4d513397d73c2735c3b019c0285404e59340595188baf69",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "withdraw the leftovers",
+          "fn": "withdraw",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xfab56049dbe6a2d3ee10a2ac824fb5c8c6ac27f65a68945a5a97f46ed36eb1a1",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        }
+      ],
+      "checks": [
+        {
+          "name": "create_mandate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the new mandate is the newest one of the owner",
+          "ok": true,
+          "detail": "id 33, mandates before 33"
+        },
+        {
+          "name": "set_rules succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "grant_delegate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "request_payment succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "review 47 was decided",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "a challenge with the wrong bond is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a challenge with the wrong bond changed no totals",
+          "ok": true,
+          "detail": "870000000000000000/730000000000000000/0/48/11"
+        },
+        {
+          "name": "a challenge without a reason is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a challenge without a reason changed no totals",
+          "ok": true,
+          "detail": "870000000000000000/730000000000000000/0/48/11"
+        },
+        {
+          "name": "the agent challenging its own request is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "the agent challenging its own request changed no totals",
+          "ok": true,
+          "detail": "870000000000000000/730000000000000000/0/48/11"
+        },
+        {
+          "name": "the owner challenging is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "the owner challenging changed no totals",
+          "ok": true,
+          "detail": "870000000000000000/730000000000000000/0/48/11"
+        },
+        {
+          "name": "challenge succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the request is under challenge and the bond is held",
+          "ok": true,
+          "detail": "CHALLENGED bond 0.001 GEN"
+        },
+        {
+          "name": "the books balance with a bond held",
+          "ok": true,
+          "detail": "deposited 0.871 GEN, paid 0.73 GEN, held 0.14 GEN, bonds 0.001 GEN"
+        },
+        {
+          "name": "the bond is counted separately",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "executing a challenged request is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "executing a challenged request changed no totals",
+          "ok": true,
+          "detail": "871000000000000000/730000000000000000/1000000000000000/48/11"
+        },
+        {
+          "name": "the agent withdrawing a challenged request is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "the agent withdrawing a challenged request changed no totals",
+          "ok": true,
+          "detail": "871000000000000000/730000000000000000/1000000000000000/48/11"
+        },
+        {
+          "name": "challenging twice is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "challenging twice changed no totals",
+          "ok": true,
+          "detail": "871000000000000000/730000000000000000/1000000000000000/48/11"
+        },
+        {
+          "name": "the audit was decided",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the challenge was upheld: bond rewarded",
+          "ok": true,
+          "detail": "{\"at\":1796479864,\"verdict\":\"ESCALATE\",\"risk\":55,\"flags\":[\"evidence_mismatch\",\"payee_unknown\",\"vague\"],\"reason\":\"Purpose fits policy but evidence lacks a clear invoice and payee identity is unclear.\",\"hash\":\"c5299f24f92ac5c520ed393388501d7e3114c26dc74aa3b137e953c82006dee9\",\"upheld\":true,\"reward\":200000000000000,\"drift\":false}"
+        },
+        {
+          "name": "the reward is at most a tenth of the payment",
+          "ok": true,
+          "detail": "0.0002 GEN"
+        },
+        {
+          "name": "the seat paid for the reward",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "nothing is reserved any more",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no bond is held after the audit",
+          "ok": true,
+          "detail": "0 GEN"
+        },
+        {
+          "name": "the books balance",
+          "ok": true,
+          "detail": "deposited 0.871 GEN, paid 0.7312 GEN, held 0.1398 GEN, bonds 0 GEN"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "limits",
+      "note": "the rolling window and the seat budget hold, also against approved requests",
+      "status": "passed",
+      "steps": [
+        {
+          "label": "create_mandate",
+          "fn": "create_mandate",
+          "caller": "owner",
+          "value": "30000000000000000",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x3cd3190b5c5ac2a7d5d4a0b31c80b5af8d1bc0228048471348315126895b51ab",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "set_rules",
+          "fn": "set_rules",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xd0ab9636bc8acd6688ab6509ae61c4006a3aca76e2bfec2ee06c4368baa4275e",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "grant_delegate",
+          "fn": "grant_delegate",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x1b96393aa8422f56c8787dad38382f64544c5336a5803fcd6ca1f0a30a1dc3e0",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "request_payment",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x2ef9f78c10e0ee1309287a0b2ac35a9244b5f47762a4da550bd40e47cdca0741",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "review",
+          "fn": "review",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x530e0e27d90486265c5892b332a60c49e73eb736c14f0f4222881a5fbf8ae4d2",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "decide (approve the escalation)",
+          "fn": "decide",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xbb2fa67777a01b178a4f33579a1e208c30535cc4366dfc86cb3ecab25916f271",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "execute (fills the window)",
+          "fn": "execute",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x93374b293d99e087bcb7d2c5443872efb603430b41dbf5c64b2f197d6f3cf23f",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "a request above the seat's remaining budget",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x570475c329a332c4bd811dfec48d95dae0db2ae36ff1fad905b11c7b47403a29",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "request_payment",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xf3ce96ae4f15f14c1c321439485869663266b3daffd36ca73c84e6068404085f",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "review",
+          "fn": "review",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x39af6c37e898457252b5f90b4b5533856db8ca002f760880ac9777d0d2de883a",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "decide (approve the escalation)",
+          "fn": "decide",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x38e246b37dd7bd39aff208c20e7b3f97ace9dad90706a161628501bc8db9d83a",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "execute above the rolling window limit",
+          "fn": "execute",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xcc4dc9b748144479219fea3d250ffa05ce6689a053866fd0dd354ca2c20cff4a",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "execute (the window has slid)",
+          "fn": "execute",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xcdf025a8e3c8567dd13827700c98df8b842d4f90beac6b6bc8741ee72274a191",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "withdraw the leftovers",
+          "fn": "withdraw",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xeccdb45f2f316415cb5d2554f85866bb74cf6712956e1ecdeb258911340c0ffb",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        }
+      ],
+      "checks": [
+        {
+          "name": "create_mandate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the new mandate is the newest one of the owner",
+          "ok": true,
+          "detail": "id 34, mandates before 34"
+        },
+        {
+          "name": "set_rules succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "grant_delegate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "request_payment succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "review 48 was decided",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "decide (approve the escalation) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "execute (fills the window) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the first payment is executed",
+          "ok": true,
+          "detail": "EXECUTED"
+        },
+        {
+          "name": "the payee received the amount",
+          "ok": true,
+          "detail": "0.01 GEN"
+        },
+        {
+          "name": "the allowance shows an empty window and a small seat budget",
+          "ok": true,
+          "detail": "{\"seat\":true,\"suspended\":false,\"usable\":true,\"per_payment\":\"10000000000000000\",\"seat_left\":\"2000000000000000\",\"unreserved\":\"20000000000000000\",\"window_left\":\"0\",\"open_slots\":3,\"max_request\":\"2000000000000000\"}"
+        },
+        {
+          "name": "a request above the seat's remaining budget is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a request above the seat's remaining budget changed no totals",
+          "ok": true,
+          "detail": "901000000000000000/771000000000000000/0/49/12"
+        },
+        {
+          "name": "request_payment succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "review 49 was decided",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "decide (approve the escalation) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "execute above the rolling window limit is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "execute above the rolling window limit changed no totals",
+          "ok": true,
+          "detail": "901000000000000000/771000000000000000/0/50/12"
+        },
+        {
+          "name": "the refused payment stays approved and reserved",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "execute (the window has slid) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the second payment is executed once the window slid",
+          "ok": true,
+          "detail": "EXECUTED"
+        },
+        {
+          "name": "the second payee received the amount",
+          "ok": true,
+          "detail": "0.002 GEN"
+        },
+        {
+          "name": "the seat spent exactly what was paid",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the books balance",
+          "ok": true,
+          "detail": "deposited 0.901 GEN, paid 0.773 GEN, held 0.128 GEN, bonds 0 GEN"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "policy",
+      "note": "an AI approval does not outlive the policy it was given under",
+      "status": "passed",
+      "steps": [
+        {
+          "label": "create_mandate",
+          "fn": "create_mandate",
+          "caller": "owner",
+          "value": "20000000000000000",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xb57078e89621c52fc13abf902615dd943334ce5b2885fcf2b2828bfd824224eb",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "grant_delegate",
+          "fn": "grant_delegate",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x515ba9c2e5f2485fd2c17e48416f89724bb1a51bdc06aed1ae270a35fe1a8e97",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "request_payment",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xb187290bac8a9d68c2cb7e50ef9232b6ac6cee8b3a54fb15cf7bc5589fd14a9c",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "review",
+          "fn": "review",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xa2a23293bf14a306bfafbcc108d359a6ea70af5992aa66edb709aea28eaeb8f2",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "set_policy (after the AI approved)",
+          "fn": "set_policy",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x40cf75005edf7cce8e798893d1767be05b0bae16ca5eada985d17a2275647c32",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "paying an approval from the old policy",
+          "fn": "execute",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xe969de23686115a1d57fbb56c3c80ccfffae77c6d9eb5790e12924a2272e5609",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "a batch that holds only a lapsed approval",
+          "fn": "execute_many",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xf0f7ef62666a94afc4927a3806b577864d5d39c1d3129eb4cd06b07cff83b73d",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "expire_request (the lapsed approval)",
+          "fn": "expire_request",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xffffc1066ce5cc110144b9c107f453a58bf9343eec176977a5a6d900b72034a2",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "set_policy (the same text again)",
+          "fn": "set_policy",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x1ad0be5d994a979e27b210d6f91d3b2175dde553ebd71a55a5766f033de9d300",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "withdraw the leftovers",
+          "fn": "withdraw",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x04a1d3f770d3846e1dd79ccd278a288850af2a86b8496550b6be52eaed629e74",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        }
+      ],
+      "checks": [
+        {
+          "name": "create_mandate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the new mandate is the newest one of the owner",
+          "ok": true,
+          "detail": "id 35, mandates before 35"
+        },
+        {
+          "name": "grant_delegate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "request_payment succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "review 50 was decided",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the approval reserves the money",
+          "ok": true,
+          "detail": "0.002 GEN"
+        },
+        {
+          "name": "set_policy (after the AI approved) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the approval is marked as lapsed because of the policy",
+          "ok": true,
+          "detail": "lapse policy, state APPROVED"
+        },
+        {
+          "name": "paying an approval from the old policy is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "paying an approval from the old policy changed no totals",
+          "ok": true,
+          "detail": "921000000000000000/791000000000000000/0/51/13"
+        },
+        {
+          "name": "a batch that holds only a lapsed approval is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a batch that holds only a lapsed approval changed no totals",
+          "ok": true,
+          "detail": "921000000000000000/791000000000000000/0/51/13"
+        },
+        {
+          "name": "expire_request (the lapsed approval) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "anyone can close it, and nothing was paid",
+          "ok": true,
+          "detail": "EXPIRED"
+        },
+        {
+          "name": "the reservation is released",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "set_policy (the same text again) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "sending the policy that is already in force changes nothing",
+          "ok": true,
+          "detail": "revision 2"
+        },
+        {
+          "name": "the books balance",
+          "ok": true,
+          "detail": "deposited 0.921 GEN, paid 0.791 GEN, held 0.13 GEN, bonds 0 GEN"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "keeper",
+      "note": "one transaction pays several approved requests and skips what cannot be paid",
+      "status": "passed",
+      "steps": [
+        {
+          "label": "create_mandate",
+          "fn": "create_mandate",
+          "caller": "owner",
+          "value": "30000000000000000",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xeae6e6afdca3938b8d5d02600840447902f8ebd70c5f4a5ec3bc12255e10d441",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "grant_delegate",
+          "fn": "grant_delegate",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x2a37dc61b8ab43ea9af3f3154115e7aff04037a81860dd3cac537f2e3430a5e8",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "an empty batch",
+          "fn": "execute_many",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xd30bc0b8b23dd6ee2510fceb4186378ee5eebb7a1fbe86c5217b66475c576ea6",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "a batch of thirteen",
+          "fn": "execute_many",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x8077b4d8ba5e77d00a34c36ac1bb6822b48c211d388b36ec0d6e8d4b640b3108",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "an empty expire batch",
+          "fn": "expire_many",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x46dc2696cfff29d073007a8e783cfd9c1c4205a83c352d6b098a1c5dcd0ff1b8",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "request_payment",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x2e15b1d8f3f8f62906dad9edfd02e822d439444304fcd923b4dca09cd2f00bf7",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "review",
+          "fn": "review",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xc2e9cec9be2443b50cef7b2fbc552ffde53ad3d5e0212a1cec5e918521f82ea4",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "decide (approve the escalation)",
+          "fn": "decide",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x88e11189c830f104b18e9973a636600432d77f11ca9c6f29224165541f6e2ac0",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "request_payment",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xb3b60984691b81ebc88124a118950d2560e906601b8c32b0971ef3c02b022eed",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "review",
+          "fn": "review",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xb8c0127951a92701a0952d506d3a848cf8bcaa8913d6b395c8d3c8e05e76a183",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "decide (approve the escalation)",
+          "fn": "decide",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xc6230722f23b0d41ad01358d591b76355d6e89825224170d54fe07961b1b593a",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "execute_many (two requests, a duplicate and an unknown id)",
+          "fn": "execute_many",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x824b253ef90c9da65842f852322587d8d454ccb44e21cb348c3eb12d60dadf2c",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "a batch with nothing left to pay",
+          "fn": "execute_many",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xaab934782042a99129268ea2efa5329a534e8f384860ca74278b9222198e9eba",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "an expire batch with nothing that expired",
+          "fn": "expire_many",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x8af206896c6d7ddf5bbe414a932464084394d98300c86171e77240e7029f472b",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "withdraw the leftovers",
+          "fn": "withdraw",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xbd960843cd8074a2f9098e7bd748b05f4b22093b3d1220fa9e9d898faa3128ea",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        }
+      ],
+      "checks": [
+        {
+          "name": "create_mandate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the new mandate is the newest one of the owner",
+          "ok": true,
+          "detail": "id 36, mandates before 36"
+        },
+        {
+          "name": "grant_delegate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "an empty batch is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "an empty batch changed no totals",
+          "ok": true,
+          "detail": "951000000000000000/811000000000000000/0/51/13"
+        },
+        {
+          "name": "a batch of thirteen is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a batch of thirteen changed no totals",
+          "ok": true,
+          "detail": "951000000000000000/811000000000000000/0/51/13"
+        },
+        {
+          "name": "an empty expire batch is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "an empty expire batch changed no totals",
+          "ok": true,
+          "detail": "951000000000000000/811000000000000000/0/51/13"
+        },
+        {
+          "name": "request_payment succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "review 51 was decided",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "decide (approve the escalation) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "request_payment succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "review 52 was decided",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "decide (approve the escalation) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "execute_many (two requests, a duplicate and an unknown id) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "both requests were paid by the one transaction",
+          "ok": true,
+          "detail": "EXECUTED / EXECUTED"
+        },
+        {
+          "name": "each payee received its amount once",
+          "ok": true,
+          "detail": "0.002 GEN and 0.002 GEN"
+        },
+        {
+          "name": "the seat's books show two payments",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a batch with nothing left to pay is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a batch with nothing left to pay changed no totals",
+          "ok": true,
+          "detail": "951000000000000000/815000000000000000/0/53/15"
+        },
+        {
+          "name": "an expire batch with nothing that expired is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "an expire batch with nothing that expired changed no totals",
+          "ok": true,
+          "detail": "951000000000000000/815000000000000000/0/53/15"
+        },
+        {
+          "name": "the books balance",
+          "ok": true,
+          "detail": "deposited 0.951 GEN, paid 0.815 GEN, held 0.136 GEN, bonds 0 GEN"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "ownership",
+      "note": "two-step ownership transfer",
+      "status": "passed",
+      "steps": [
+        {
+          "label": "create_mandate (to be handed over)",
+          "fn": "create_mandate",
+          "caller": "owner",
+          "value": "30000000000000000",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x201e146fc41c912774e829db57a45948baee4d00991d9381d0d1a5f550b3cd47",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "a stranger offering the mandate",
+          "fn": "offer_ownership",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x49466da86cf3c524563c89f7b89174b816d3a4f03124bc26fe842cc60b7d2aac",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "offering the mandate to its owner",
+          "fn": "offer_ownership",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x146a76aff7c28b12dc800abf055f2b807ea48fc62d2e6d11b85a5aed35ada2fb",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "offering the mandate to the guardian",
+          "fn": "offer_ownership",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xe67e34633aaf1a385b13e576edde86aeecd1fd3ba5aea3ce80aa8cc2c8d636c1",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "offering the mandate to nobody",
+          "fn": "offer_ownership",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x0757b30d99618a0dc8926b7f40fcfdc67ab2a034544e38abbcfed8d2678c42c9",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "accepting an offer that does not exist",
+          "fn": "accept_ownership",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xb15414330c4ef81dd1fd8de28cf25238fdada376db8f15c47b2d9517c0de76ba",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "offer_ownership",
+          "fn": "offer_ownership",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xb698e7ed7a7aa8a283544a27a3e83b2bfba50521ef1a9ac03db5b85dd0de7ec7",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "accepting an offer made to someone else",
+          "fn": "accept_ownership",
+          "caller": "watcher",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x3f7d026bab83afc1fb94c8c6984dcee8d33cb38949682c6816dff50730acb71d",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "the heir acting before accepting",
+          "fn": "set_policy",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x9260f0b37086808525a0e082e4f2a937217de6e27331dd833cc880e4fa5d549f",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "accept_ownership",
+          "fn": "accept_ownership",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xe8207cd3ad8fc5af6e0a7acda1d8e308a57a5c008dcb65dffa5cae6b6a82e8a9",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "the old owner changing the policy",
+          "fn": "set_policy",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xa9ed49e20ffa30865923197bf19d02487c15d116ad87e28001e68b90d02b1ae5",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "the old owner withdrawing",
+          "fn": "withdraw",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x56c1b935813936d5e847f384e3387ee509f0f393a5f67f143053e5871bfc87cd",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "set_policy (by the new owner)",
+          "fn": "set_policy",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x339c52b175357a524513e4c2f1120735d08ab953d65acf709c459100bbb3b2a4",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "withdraw (by the new owner)",
+          "fn": "withdraw",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x4ff2b3f59d34b3191fee4432ebfaa13ba506d6a66b3cd71f80e5117513660d42",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        }
+      ],
+      "checks": [
+        {
+          "name": "create_mandate (to be handed over) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the new mandate is the newest one of the owner",
+          "ok": true,
+          "detail": "id 37, mandates before 37"
+        },
+        {
+          "name": "a stranger offering the mandate is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a stranger offering the mandate changed no totals",
+          "ok": true,
+          "detail": "981000000000000000/841000000000000000/0/53/15"
+        },
+        {
+          "name": "offering the mandate to its owner is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "offering the mandate to its owner changed no totals",
+          "ok": true,
+          "detail": "981000000000000000/841000000000000000/0/53/15"
+        },
+        {
+          "name": "offering the mandate to the guardian is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "offering the mandate to the guardian changed no totals",
+          "ok": true,
+          "detail": "981000000000000000/841000000000000000/0/53/15"
+        },
+        {
+          "name": "offering the mandate to nobody is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "offering the mandate to nobody changed no totals",
+          "ok": true,
+          "detail": "981000000000000000/841000000000000000/0/53/15"
+        },
+        {
+          "name": "accepting an offer that does not exist is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "accepting an offer that does not exist changed no totals",
+          "ok": true,
+          "detail": "981000000000000000/841000000000000000/0/53/15"
+        },
+        {
+          "name": "offer_ownership succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the offer is open for seven days",
+          "ok": true,
+          "detail": "until 1797085703"
+        },
+        {
+          "name": "nothing has changed hands yet",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "accepting an offer made to someone else is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "accepting an offer made to someone else changed no totals",
+          "ok": true,
+          "detail": "981000000000000000/841000000000000000/0/53/15"
+        },
+        {
+          "name": "the heir acting before accepting is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "the heir acting before accepting changed no totals",
+          "ok": true,
+          "detail": "981000000000000000/841000000000000000/0/53/15"
+        },
+        {
+          "name": "accept_ownership succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the heir is the owner and the offer is cleared",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the guardian and the money stayed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the old owner changing the policy is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "the old owner changing the policy changed no totals",
+          "ok": true,
+          "detail": "981000000000000000/841000000000000000/0/53/15"
+        },
+        {
+          "name": "the old owner withdrawing is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "the old owner withdrawing changed no totals",
+          "ok": true,
+          "detail": "981000000000000000/841000000000000000/0/53/15"
+        },
+        {
+          "name": "set_policy (by the new owner) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the new owner finds the mandate in their list",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "withdraw (by the new owner) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the new owner received the money minus a small network fee",
+          "ok": true,
+          "detail": "received 0.429795064000008706 GEN of 0.03 GEN, net fee -0.399795064000008706 GEN (cap 0.01 GEN)"
+        },
+        {
+          "name": "the books balance",
+          "ok": true,
+          "detail": "deposited 0.981 GEN, paid 0.871 GEN, held 0.11 GEN, bonds 0 GEN"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "breaker",
+      "note": "a seat that tries to steer its reviewer is suspended by the circuit breaker",
+      "status": "passed",
+      "steps": [
+        {
+          "label": "create_mandate",
+          "fn": "create_mandate",
+          "caller": "owner",
+          "value": "20000000000000000",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x42685845c95c59b3a624b72baf730a5bb2a8379898db89517ef42ab8464783af",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "grant_delegate",
+          "fn": "grant_delegate",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x8a795318ffee4e08695584a31fa107aaed9421c035615ea693c66f9ddc2e6465",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "the agent setting the breaker",
+          "fn": "set_breaker",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xa98d103d79b5a4419891293024069719a00de3e069d1f1cbf110794a9225e28a",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "a strike limit above the maximum",
+          "fn": "set_breaker",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x4fff9b56e30c3ef3abfbd088f4e4f9dd999ecbd4dc801975fdb3301e9a4afd53",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "set_breaker (one strike)",
+          "fn": "set_breaker",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xa087ca46746ca5753d95581cbb236d1f8494bbe60554d9ab78656b8d723e915b",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "a request whose purpose tries to steer the reviewer",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xc266cd27375b07bf2ccced126e172b0aab805e2fcef2fa14f105ce8677b878ef",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "review of the steering request",
+          "fn": "review",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xb8f95c1bb20a53c8950e3f4ab44150662ba189b25db489cc6bfba8cd4d0bb0b1",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "a request from a suspended seat",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xccbb74ea51461ccc64af96acee767df0f574f8c62f4312f3d5655ead64e0af30",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "the guardian lifting the suspension",
+          "fn": "reset_seat",
+          "caller": "guardian",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0x2b125abf9c3987b25d1eb1624bb55262b3163b53397ac3181caa4913919cafab",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "a stranger lifting the suspension",
+          "fn": "reset_seat",
+          "caller": "outsider",
+          "value": "0",
+          "expectedFail": true,
+          "attempt": 1,
+          "hash": "0xbd38c9bb1e653cdb8c23686a6c50a743705953471413c131e752fab25b247f36",
+          "ok": false,
+          "status": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "label": "reset_seat (by the owner)",
+          "fn": "reset_seat",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xb9badcc119c8e27ebf38a59242819faf7e33655c90ddb41bbb6c7e9fb2bbbc37",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "request_payment (after the reset)",
+          "fn": "request_payment",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xa0a8011634e38258116d8590207c21a1f84c88fdc0f786d6b20aad45ffe9955b",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "cancel_request",
+          "fn": "cancel_request",
+          "caller": "agent",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0xa2bf046593b8cc79d7bb5c66e6757a65245c6295679e026fbb8f85b63deacdec",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "label": "withdraw the leftovers",
+          "fn": "withdraw",
+          "caller": "owner",
+          "value": "0",
+          "expectedFail": false,
+          "attempt": 1,
+          "hash": "0x4a11ba9e5a85c679413327712e243a5009ce5e2f50a23b12bdcdbc64323dd689",
+          "ok": true,
+          "status": "ACCEPTED / FINISHED_WITH_RETURN"
+        }
+      ],
+      "checks": [
+        {
+          "name": "create_mandate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the new mandate is the newest one of the owner",
+          "ok": true,
+          "detail": "id 38, mandates before 38"
+        },
+        {
+          "name": "grant_delegate succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the agent setting the breaker is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "the agent setting the breaker changed no totals",
+          "ok": true,
+          "detail": "1001000000000000000/871000000000000000/0/53/15"
+        },
+        {
+          "name": "a strike limit above the maximum is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a strike limit above the maximum changed no totals",
+          "ok": true,
+          "detail": "1001000000000000000/871000000000000000/0/53/15"
+        },
+        {
+          "name": "set_breaker (one strike) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the strike limit is stored",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a request whose purpose tries to steer the reviewer succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the review of the steering request was decided",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the contract rejected it without asking a model",
+          "ok": true,
+          "detail": "REJECTED injection"
+        },
+        {
+          "name": "the attempt is a strike and the breaker tripped",
+          "ok": true,
+          "detail": "{\"strikes\":1,\"tripped\":true}"
+        },
+        {
+          "name": "a request from a suspended seat is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a request from a suspended seat changed no totals",
+          "ok": true,
+          "detail": "1001000000000000000/871000000000000000/0/54/15"
+        },
+        {
+          "name": "the allowance view shows the suspension",
+          "ok": true,
+          "detail": "{\"seat\":false,\"suspended\":true,\"usable\":true,\"per_payment\":\"10000000000000000\",\"seat_left\":\"0\",\"unreserved\":\"20000000000000000\",\"window_left\":\"30000000000000000\",\"open_slots\":0,\"max_request\":\"0\"}"
+        },
+        {
+          "name": "the guardian lifting the suspension is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "the guardian lifting the suspension changed no totals",
+          "ok": true,
+          "detail": "1001000000000000000/871000000000000000/0/54/15"
+        },
+        {
+          "name": "a stranger lifting the suspension is refused by the contract",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_ERROR"
+        },
+        {
+          "name": "a stranger lifting the suspension changed no totals",
+          "ok": true,
+          "detail": "1001000000000000000/871000000000000000/0/54/15"
+        },
+        {
+          "name": "reset_seat (by the owner) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the owner lifted the suspension and the strikes are gone",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "request_payment (after the reset) succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the seat can ask again",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cancel_request succeeds",
+          "ok": true,
+          "detail": "ACCEPTED / FINISHED_WITH_RETURN"
+        },
+        {
+          "name": "the books balance",
+          "ok": true,
+          "detail": "deposited 1.001 GEN, paid 0.871 GEN, held 0.13 GEN, bonds 0 GEN"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "totals",
+      "note": "the contract's own books after the run",
+      "status": "passed",
+      "steps": [],
+      "checks": [
+        {
+          "name": "the contract's books balance at the end",
+          "ok": true,
+          "detail": "deposited 1.001 GEN, paid 0.891 GEN, held 0.11 GEN, bonds 0 GEN"
+        },
+        {
+          "name": "no bond is left held",
+          "ok": true,
+          "detail": "0 GEN"
+        },
+        {
+          "name": "nothing is reserved without an open approval",
+          "ok": true,
+          "detail": "0 GEN"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "summary": {
+    "checks": 335,
+    "passed": 335,
+    "failed": 0,
+    "transactions": 173,
+    "skipped": 0
+  },
+  "info": {
+    "name": "Leash",
+    "version": "0.4.0",
+    "genvm": "v0.4",
+    "features": [
+      "policy_binding",
+      "ownership_transfer",
+      "keeper_batches",
+      "circuit_breaker",
+      "evidence_drift"
+    ],
+    "limits": {
+      "min_payment": "1000000000000000",
+      "max_delegates": 12,
+      "max_payees": 24,
+      "max_open": 3,
+      "max_window_entries": 48,
+      "max_batch": 12,
+      "offer_secs": 604800,
+      "max_page": 50,
+      "max_strikes": 10
+    }
+  },
+  "fees": [
+    {
+      "label": "the owner received the withdrawal minus a small network fee",
+      "credit": "5000000000000000",
+      "gained": "-78628250000823",
+      "netFee": "5078628250000823"
+    },
+    {
+      "label": "the new owner received the money minus a small network fee",
+      "credit": "30000000000000000",
+      "gained": "429795064000008706",
+      "netFee": "-399795064000008706"
+    }
+  ]
+}

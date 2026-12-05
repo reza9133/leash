@@ -4,11 +4,13 @@
 #   bash scripts/run-all.sh --only review   extra arguments go to the live run (scripts/e2e.mjs)
 #   SKIP_LOCAL=1 bash scripts/run-all.sh    live run only
 #   SKIP_LIVE=1  bash scripts/run-all.sh    local checks only
+#   COMMIT_REPORTS=1 bash scripts/run-all.sh    commit and push reports/ when the run is over (Codespaces)
 # Accounts are read from the environment (Codespaces secrets) or from .env (created by `npm run keys`).
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p reports
 STAMP="$(date -u +%Y-%m-%dT%H-%M-%S)"
-LOCAL_STATUS="skipped"; LIVE_STATUS="skipped"; LINT_STATUS="skipped"
+LOCAL_STATUS="skipped"; LIVE_STATUS="skipped"; LINT_STATUS="skipped"; ABI_STATUS="skipped"
+export GENVM_VERSION="${GENVM_VERSION:-v0.6.0-rc16}"
 
 if [ -f .env ]; then
   set -a
@@ -20,10 +22,14 @@ fi
 if [ "${SKIP_LOCAL:-0}" != "1" ]; then
   echo "== static check of the contract"
   if command -v genvm-lint >/dev/null 2>&1; then
-    if genvm-lint check contracts/leash.py; then LINT_STATUS="passed"; else LINT_STATUS="FAILED"; fi
+    # genvm-linter 0.11.0 cannot unpack GenVM v0.4 runners, so only the static rules run here; the ABI comes from abi.py
+    if genvm-lint lint contracts/leash.py; then LINT_STATUS="passed"; else LINT_STATUS="FAILED"; fi
   else
     echo "genvm-lint is not installed (run: bash scripts/setup.sh)"; LINT_STATUS="not installed"
   fi
+
+  echo; echo "== ABI against runner $GENVM_VERSION"
+  if python3 scripts/abi.py; then ABI_STATUS="passed"; else ABI_STATUS="FAILED"; fi
 
   echo; echo "== local test suite (no network)"
   if python3 -m pytest -q --junitxml="reports/local-tests-$STAMP.xml"; then LOCAL_STATUS="passed"; else LOCAL_STATUS="FAILED"; fi
@@ -46,10 +52,23 @@ SUMMARY="reports/summary-$STAMP.md"
   echo "# Leash run summary"
   echo
   echo "- time (UTC): $STAMP"
+  echo "- runner: $GENVM_VERSION"
   echo "- static check: $LINT_STATUS"
+  echo "- ABI (abi/leash.abi.json): $ABI_STATUS"
   echo "- local tests: $LOCAL_STATUS (junit: reports/local-tests-$STAMP.xml)"
   echo "- live Studionet run: $LIVE_STATUS (latest report: $(ls -t reports/leash-e2e-*.html 2>/dev/null | head -1))"
 } > "$SUMMARY"
 echo; echo "== summary"; cat "$SUMMARY"
-case "$LINT_STATUS$LOCAL_STATUS$LIVE_STATUS" in *FAILED*) exit 1 ;; esac
+
+# Commit the reports of this run, so that the run is on record in the repository.
+if [ "${COMMIT_REPORTS:-0}" = "1" ] && command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  git add reports abi/leash.abi.json 2>/dev/null
+  if git diff --cached --quiet; then
+    echo "nothing new to commit"
+  else
+    git commit -q -m "Live run report $STAMP" && echo "committed the reports" && { git push -q && echo "pushed" || echo "push failed: run 'git push' yourself"; }
+  fi
+fi
+
+case "$LINT_STATUS$ABI_STATUS$LOCAL_STATUS$LIVE_STATUS" in *FAILED*) exit 1 ;; esac
 exit 0

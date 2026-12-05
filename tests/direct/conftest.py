@@ -1,10 +1,42 @@
 """Shared helpers for the direct-mode suite (genlayer-test fixtures)."""
 
 import json
+import os
 import sys
 from datetime import datetime, timezone
 
 import pytest
+
+# Studionet executes GenVM v0.4 with this runner; the local suite is pinned to the very same one.
+SDK_VERSION = "v0.6.0-rc16"
+os.environ.setdefault("GENVM_VERSION", SDK_VERSION)
+
+
+def _real_llm_wire_format() -> None:
+    """On the network `exec_prompt(response_format="json")` hands the SDK a JSON *text*, which the SDK parses.
+
+    The direct runner's mock hands over an already parsed object instead, and the v0.4 SDK refuses that
+    ("JSON result is not text"). Re-serialising it here makes the local suite see exactly the wire format
+    of the real node, including the failure for a reply that is not valid JSON."""
+    try:
+        from gltest.direct import wasi_mock
+    except Exception:  # the plugin is not installed: collection will fail loudly later anyway
+        return
+    original = wasi_mock._handle_llm_request
+    if getattr(original, "_leash_wire", False):
+        return
+
+    def wired(vm, data):
+        out = original(vm, data)
+        if isinstance(out, dict) and "ok" in out and not isinstance(out["ok"], (str, bytes, bytearray)):
+            out = {"ok": json.dumps(out["ok"])}
+        return out
+
+    wired._leash_wire = True
+    wasi_mock._handle_llm_request = wired
+
+
+_real_llm_wire_format()
 
 CONTRACT = "contracts/leash.py"
 MODULE = "_contract_leash"
@@ -94,7 +126,7 @@ def ledger():
 
 def _forget_contract_class() -> None:
     """The SDK keeps one contract class per process; drop it so every test can deploy afresh."""
-    for name in ("genlayer.gl.genvm_contracts", "genlayer.genvm_contracts"):
+    for name in ("genlayer.contract", "genlayer.gl.genvm_contracts", "genlayer.genvm_contracts"):
         registry = sys.modules.get(name)
         if registry is not None and hasattr(registry, "__known_contract__"):
             registry.__known_contract__ = None
@@ -104,7 +136,7 @@ def deploy(direct_deploy, direct_vm):
     at(direct_vm, 0)
     direct_vm.check_pickling = True  # the closures handed to the VM must be serializable
     _forget_contract_class()
-    c = direct_deploy(CONTRACT)
+    c = direct_deploy(CONTRACT, sdk_version=SDK_VERSION)
     mod = sys.modules[MODULE]
     mod._Wire = Wire
     Wire.sent = []
