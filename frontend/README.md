@@ -14,8 +14,8 @@ npm run test:e2e     # browser flows on the real contract (mock chain); needs Ch
 npm run check:contract
 ```
 
-`VITE_LEASH_ADDRESS` overrides the contract address at build time. The default is in `src/config.ts`: it is still the
-first deployment (GenVM v0.2), so replace it with the address of the 0.4.0 deployment. The app calls `info()` at start
+`VITE_LEASH_ADDRESS` overrides the contract address at build time. The default is in `src/config.ts`: it is the 0.4.0
+deployment on Studionet (`0x3BD138A5230dc5bC2ACec0d41d19cA665afE0b39`). The app calls `info()` at start
 and shows a banner (`src/components/DeploymentBanner.tsx`) when the deployment is an older build.
 
 ## Fees (Studio v0.123 / Consensus v0.6)
