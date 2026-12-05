@@ -4,7 +4,9 @@ All notable changes to Leash. The format follows [Keep a Changelog](https://keep
 A release number (2.0.0) names the repository; the contract reports its own build (`info().version`, 0.4.0, the build
 for GenVM v0.4).
 
-## [2.0.0] - 2026-12-03 (milestone 2, contract build 0.4.0)
+## [2.0.0] - 2026-12-05 (milestone 2, contract build 0.4.0)
+
+Deployed on Studionet at `0x3BD138A5230dc5bC2ACec0d41d19cA665afE0b39` (chain 61999).
 
 This release moves Leash to Studio v0.123 / Consensus v0.6 / GenVM v0.4 and closes two limitations of the first release.
 **The first deployment (GenVM v0.2) has to be replaced**: Studio removes v0.2 support, reads and writes, after the
@@ -99,28 +101,42 @@ transition period. Deploy build 0.4.0 and update the address (see "Migration").
 
 ### Verification (what was actually run for this release)
 
+- **Live run on Studionet** against `0x3BD138A5230dc5bC2ACec0d41d19cA665afE0b39` on 2026-12-05 (`reports/leash-e2e-2026-12-05T13-41-14.md`): 12 scenarios,
+  **335 of 335 checks passed, 0 failed, 173 transactions**, Studio v0.123 detected (`sim_getFeeConfig`), chain 61999,
+  `info()` reports build 0.4.0. All five features were exercised on the network: the lapse of an AI approval after a policy
+  change, `execute_many` paying two requests in one transaction, the ownership offer and acceptance, and the circuit breaker
+  tripping on a steering purpose and being reset by the owner.
 - Local contract suite on runner `v0.6.0-rc16` with `genlayer-test 0.30.0`: 584 tests plus 13 random walks, all passing;
   `genvm-lint lint` clean; `scripts/abi.py --check` up to date (36 public methods).
 - Offline rehearsal of the live script: 12 scenarios, 334 of 334 checks (`reports/rehearsal-2.0.0/`). It is not a network
-  run.
+  run; it is what the live run was prepared with.
 - Web app: typecheck, 10 unit tests and build pass; browser flows on the real contract behind the mock chain pass
   (`selftest`, `wallet-flows`, `app-flows`, `milestone-flows`).
-- **Not run:** anything against the public Studionet (deploy, live scenarios, the real model). The tooling for it is in
-  place (`run-all.sh`, the `live-e2e` workflow); its report is the one thing this release still needs.
+
+What the live run taught (changes made after it):
+
+- A write estimates about 0.4 GEN of protocol fee (the unused part is refunded later), so every account needs a free
+  balance of that size; documented in the README and in the wallet page of the docs.
+- The public endpoint rate-limits (about 60 requests a minute, 500 an hour): the live script now paces its requests and
+  retries on 429/5xx and malformed replies (`retryNet`).
+- Refunds of earlier fee deposits land while a later balance is being measured, so the "net fee" check of a withdrawal
+  has a wide lower bound; its upper bound (0.01 GEN) is the check that matters.
+- `cloudpickle` is a requirement of the local suite (the closure round-trip test imports it).
 
 ### Migration
 
 1. `pip install -r requirements.txt && npm install` (new pins).
 2. Deploy: `OWNER_KEY=0x... node scripts/deploy.mjs` (fees are estimated for you). Put the address into
    `frontend/src/config.ts` or build with `VITE_LEASH_ADDRESS`.
-3. Mandates of the old deployment cannot be moved; withdraw from them while reads still work, then open new ones.
+3. Mandates of the old deployment (`0x13Ad9bC5C0a1fcC19f5C410b6685EB6029893CB5`) cannot be moved; withdraw from them
+   while reads still work, then open new ones on `0x3BD138A5230dc5bC2ACec0d41d19cA665afE0b39`.
 
 ### Known limitations
 
 See "Limitations" in the README. New in this release: the audit's fee estimate comes from a simulation and can differ
 from the real round; a strike is also counted for a veto that is not the agent's fault (`reset_seat` clears it);
-nothing here has been run against the public Studionet from the environment this release was prepared in, so the live
-report is yours to produce (`COMMIT_REPORTS=1 bash scripts/run-all.sh`, or the `live-e2e` workflow).
+the live run used the real model on Studionet, whose answers vary, so the scenarios that need an AI approval accept an
+escalation approved by the owner and say so in the report.
 
 ## [1.0.0] - 2026-10 (first release)
 
